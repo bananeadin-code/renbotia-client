@@ -30,6 +30,24 @@ locals {
     local.csp_sources.connect, local.csp_sources.frame, "upgrade-insecure-requests",
   ])
 
+  # CSP ESTRICTA en modo "solo reporte": igual a la de arriba pero SIN 'unsafe-inline'
+  # en scripts. No bloquea nada; el navegador avisa a la API (/api/csp-report) qué
+  # habría bloqueado. Si en 2-4 semanas solo aparece ruido (extensiones del
+  # navegador), se quita 'unsafe-inline' de csp_sources.script y se borra esto.
+  # Revisar: `node scripts/csp-report.mjs` en el Shell de Render.
+  csp_script_strict = replace(local.csp_sources.script, " 'unsafe-inline'", "")
+  csp_report_uri    = "report-uri https://api.renbotia.com/api/csp-report"
+  csp_site_report_only = join("; ", [
+    "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'",
+    local.csp_sources.img, local.csp_sources.font, local.csp_sources.style, local.csp_script_strict,
+    local.csp_sources.connect, local.csp_sources.frame, local.csp_report_uri,
+  ])
+  csp_widget_report_only = join("; ", [
+    "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors *", "form-action 'self'",
+    local.csp_sources.img, local.csp_sources.font, local.csp_sources.style, local.csp_script_strict,
+    local.csp_sources.connect, local.csp_sources.frame, local.csp_report_uri,
+  ])
+
   permissions_policy = "camera=(), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\")"
 
   # Encabezados que S3 agrega y que solo revelan detalles internos (qué servidor,
@@ -70,6 +88,11 @@ resource "aws_cloudfront_response_headers_policy" "site" {
     items {
       header   = "Permissions-Policy"
       value    = local.permissions_policy
+      override = true
+    }
+    items {
+      header   = "Content-Security-Policy-Report-Only"
+      value    = local.csp_site_report_only
       override = true
     }
   }
@@ -113,6 +136,11 @@ resource "aws_cloudfront_response_headers_policy" "widget_page" {
     items {
       header   = "Permissions-Policy"
       value    = local.permissions_policy
+      override = true
+    }
+    items {
+      header   = "Content-Security-Policy-Report-Only"
+      value    = local.csp_widget_report_only
       override = true
     }
   }

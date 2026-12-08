@@ -1,0 +1,8 @@
+# Reporte de vulnerabilidades de RenBotIA / Security contact for RenBotIA.
+# Si encontraste un problema de seguridad, escríbenos. No hagas pruebas que
+# afecten a clientes reales ni accedas a datos que no son tuyos.
+Contact: mailto:servicios@renbotia.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://renbotia.com/.well-known/security.txt
+Policy: https://renbotia.com/terminos

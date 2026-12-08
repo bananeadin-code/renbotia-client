@@ -532,6 +532,79 @@ Si tu computadora se pierde, pierdes `terraform.tfstate` y Terraform ya no sabe 
 - **Actualizar el proveedor de AWS** (cada pocos meses): `terraform init -upgrade` → `terraform plan`.
 - **Para borrar todo** (si algún día te vas de AWS): vacía el bucket del sitio en la consola y corre
   `terraform destroy`.
+- **`security.txt`** (`public/.well-known/security.txt`): cambia la fecha de `Expires` antes de que
+  venza (cada año, diciembre).
+
+---
+
+## 15. Endurecimiento de seguridad (diciembre 2026)
+
+Viene del reconocimiento pasivo del 08/12/2026. Tres cambios en Terraform, en este orden:
+
+### 15.1 Aplicar (CSP en modo reporte + DMARC + DNSSEC)
+
+Primero confirma que el servidor ya tiene `/api/csp-report` (se publica solo al hacer push en
+`renbotia-server`), luego:
+
+```bash
+terraform plan    # revisa: 2 políticas de encabezados, el TXT de _dmarc y 4 recursos de DNSSEC
+terraform apply
+terraform output  # anota los 4 valores dnssec_*
+```
+
+- **CSP en modo reporte**: el sitio sigue funcionando igual. Los navegadores mandan a la API lo que
+  la CSP estricta (sin `'unsafe-inline'`) habría bloqueado.
+- **DMARC en `quarantine`**: los correos que finjan ser de `@renbotia.com` sin firma válida van a
+  spam. Los tuyos salen firmados por Resend (DKIM `resend._domainkey`), así que no les pasa nada.
+  Después de aplicar, mándate un correo de prueba desde el panel (por ejemplo, recuperar contraseña)
+  y desde Gmail a una cuenta de Gmail/Outlook ajena: en "Mostrar original" debe decir
+  `DKIM: PASS` y `DMARC: PASS`.
+- **DNSSEC (parte 1)**: Route 53 empieza a firmar. Todavía no cambia nada para nadie.
+
+### 15.2 DNSSEC parte 2: registro DS en Squarespace
+
+1. Espera ~10 minutos y confirma en la consola: **Route 53 → Zonas → renbotia.com → Firma DNSSEC**
+   debe decir **Firmando** (`SIGNING`).
+2. **Squarespace → Dominios → renbotia.com → DNS → DNSSEC → Agregar registro DS** con los valores
+   de `terraform output`:
+   - Key tag = `dnssec_key_tag`
+   - Algoritmo = `dnssec_algorithm` (13)
+   - Tipo de digest = `dnssec_digest_type` (2)
+   - Digest = `dnssec_digest`
+3. Después de unas horas, comprueba:
+   ```bash
+   dig renbotia.com DS +short          # debe aparecer el DS
+   dig renbotia.com A +dnssec          # en "flags" debe aparecer "ad"
+   ```
+   O en https://dnsviz.net/d/renbotia.com/dnssec/ (todo en verde).
+
+**Si algo sale mal** (el dominio deja de resolver, `SERVFAIL`): quita el DS en Squarespace. Nunca
+borres `dnssec.tf` mientras el DS siga publicado: primero quitar el DS, esperar 48 h, después aplicar.
+
+### 15.3 CSP estricta: decidir en 2–4 semanas
+
+En el Shell de Render: `node scripts/csp-report.mjs`.
+
+- **Sin reportes, o solo extensiones del navegador**: en `headers.tf` quita `'unsafe-inline'` de
+  `csp_sources.script`, borra el bloque de "solo reporte" (`csp_*_report_only` y sus dos `items`) y
+  aplica. Desde ahí, un script inyectado ya no puede ejecutarse.
+- **Aparece `inline` desde `googletagmanager.com`**: alguna etiqueta de GTM es "HTML personalizado"
+  (típico del píxel de Meta). Pide a quien maneja GTM cambiarla por la plantilla oficial de la
+  galería (no usa código en línea) y vuelve a esperar unos días.
+
+`style-src` conserva `'unsafe-inline'` a propósito: React pone estilos en línea (`style={{…}}`) y los
+estilos no ejecutan código; el riesgo real está en los scripts.
+
+### 15.4 Lo que no requiere cambios (revisado)
+
+| Hallazgo del informe | Por qué no aplica |
+|---|---|
+| DKIM ausente | Existe con el selector `resend._domainkey`; el escaneo solo buscó `default`. |
+| Rate limiting en la API | Existe: 1,000 peticiones / 15 min por IP (más estricto en login, simulador y demo). 20 peticiones de prueba no lo activan. |
+| Certificados de dos proveedores | Ambos se renuevan solos (ACM y Let's Encrypt de Render). |
+| 18 dominios de terceros en la CSP | Todos se usan: Google (GTM, Ads, Analytics, inicio de sesión), Meta (píxel), Stripe (pagos), Cloudflare (Turnstile y estadísticas). |
+| JWT en localStorage | No: el token de renovación va en cookie `httpOnly`; el de acceso vive en memoria. |
+| Subdomain takeover en `api.` | Solo si se borra el servicio en Render sin borrar el CNAME. Quedó la advertencia junto al registro en `dns.tf`. |
 
 ---
 

@@ -23,7 +23,9 @@ resource "aws_route53_zone" "main" {
 locals {
   # name = "" es el dominio principal (@ en Squarespace).
   dns_records = {
-    # Servidor (API) en Render.
+    # Servidor (API) en Render. Si algún día se borra ese servicio en Render,
+    # borra TAMBIÉN este registro: un CNAME que apunta a un servicio inexistente
+    # permite que otra persona lo reclame y sirva contenido en api.renbotia.com.
     api = { name = "api", type = "CNAME", records = ["renbotia-server.onrender.com"] }
 
     # Correo entrante (ImprovMX reenvía los correos @renbotia.com).
@@ -51,11 +53,12 @@ locals {
     send_spf = { name = "send", type = "TXT", records = ["v=spf1 include:amazonses.com ~all"] }
 
     # DMARC: qué hacer con correos que dicen venir de @renbotia.com y no lo
-    # demuestran (ni SPF ni DKIM). Etapa 1 = p=none: no bloquea nada, solo manda
-    # reportes diarios a servicios@. Cuando los reportes muestren que todo lo
-    # legítimo pasa (Resend y respuestas desde Gmail vía SMTP de Resend), subir a
-    # p=quarantine y después a p=reject.
-    dmarc = { name = "_dmarc", type = "TXT", records = ["v=DMARC1; p=none; rua=mailto:servicios@renbotia.com"] }
+    # demuestran (ni SPF ni DKIM alineados). Etapa 1 fue p=none (solo reportes).
+    # Etapa 2 (actual) = quarantine: lo que no pase va a spam, también en
+    # subdominios (sp). Todo lo legítimo sale por Resend, firmado con DKIM
+    # (resend._domainkey) a nombre de renbotia.com. Si los reportes de rua siguen
+    # limpios unas semanas, etapa 3 = p=reject.
+    dmarc = { name = "_dmarc", type = "TXT", records = ["v=DMARC1; p=quarantine; sp=quarantine; rua=mailto:servicios@renbotia.com"] }
   }
 
   site_on_aws = var.site_target == "aws"

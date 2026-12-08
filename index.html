@@ -38,18 +38,8 @@
 
     <!-- Aplica el tema ANTES de pintar para evitar parpadeo (FOUC).
          Lee la preferencia guardada o cae al tema del sistema. -->
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('theme');
-          var dark =
-            t === 'dark' ||
-            ((!t || t === 'system') &&
-              window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.classList.toggle('dark', dark);
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Tema claro/oscuro antes de pintar (archivo propio: la CSP no permite scripts en línea). -->
+    <script src="/theme-init.js"></script>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
