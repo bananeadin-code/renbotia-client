@@ -18,6 +18,15 @@ export default {
         muted: 'rgb(var(--muted) / <alpha-value>)', // texto secundario
         subtle: 'rgb(var(--subtle) / <alpha-value>)', // captions/placeholder
         line: 'rgb(var(--line) / <alpha-value>)', // bordes
+        // Landing (diseño Figma): tokens que cambian con el tema (index.css .lp)
+        lp: Object.fromEntries(
+          ['page', 'soft', 'mint', 'mint-2', 'card', 'ink', 'body', 'faint', 'line', 'deep', 'eyebrow', 'ring'].map((k) => [
+            k,
+            `rgb(var(--lp-${k}) / <alpha-value>)`,
+          ]),
+        ),
+        // Landing: tonos oscuros fijos del diseño (iguales en ambos temas)
+        night: { DEFAULT: '#071218', 800: '#090d16', 700: '#0c161d', 600: '#133b33' },
         // Escala neutra estática (para casos puntuales)
         ink: { 400: '#94a3b8', 500: '#64748b', 700: '#334155', 900: '#0f172a' },
         whatsapp: {

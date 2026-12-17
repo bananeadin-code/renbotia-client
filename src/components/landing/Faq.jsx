@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Icon } from '../ui/Icon.jsx';
 
 /**
  * Sección de preguntas frecuentes con acordeón (inspirado en la sección FAQs de
@@ -52,48 +51,49 @@ export const FAQS = [
   },
 ];
 
-function FaqItem({ item, open, onToggle }) {
+function FaqItem({ item, open, onToggle, id }) {
   return (
-    <div className="border-b border-line">
+    <div className="border-b border-lp-line">
       <button
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-4 py-4 text-left"
+        className="flex w-full items-start justify-between gap-4 py-[19px] text-left"
         aria-expanded={open}
+        aria-controls={id}
       >
-        <span className="font-medium text-fg">{item.q}</span>
-        <Icon
-          name="chevronRight"
-          size={18}
-          className={`shrink-0 text-brand-600 transition-transform duration-200 ${
-            open ? 'rotate-90' : ''
+        <span className="text-base font-semibold leading-6 text-lp-ink">{item.q}</span>
+        <span
+          aria-hidden="true"
+          className={`-mt-1 shrink-0 text-[22px] font-semibold leading-[33px] text-lp-deep transition-transform duration-200 ${
+            open ? 'rotate-45' : ''
           }`}
-        />
+        >
+          +
+        </span>
       </button>
-      <div
-        className={`grid transition-all duration-200 ease-out ${
-          open ? 'grid-rows-[1fr] pb-4' : 'grid-rows-[0fr]'
-        }`}
-      >
+      <div id={id} className={`grid transition-all duration-200 ease-out ${open ? 'grid-rows-[1fr] pb-5' : 'grid-rows-[0fr]'}`}>
         <div className="overflow-hidden">
-          <p className="text-sm leading-relaxed text-muted">{item.a}</p>
+          <p className="text-base leading-[1.6] text-lp-body">{item.a}</p>
         </div>
       </div>
     </div>
   );
 }
 
+/** Preguntas frecuentes (diseño Figma "Antes de empezar"): título a la izquierda. */
 export function Faq() {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   return (
-    <section className="border-t border-line bg-surface">
-      <div className="mx-auto max-w-3xl px-4 py-20">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold text-fg">Preguntas frecuentes</h2>
-          <p className="mt-3 text-muted">Lo que suelen preguntarnos antes de empezar.</p>
+    <section id="faq" className="scroll-mt-24 bg-lp-page">
+      <div className="site-container grid gap-10 py-20 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-[60px]">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lp-eyebrow">Preguntas frecuentes</p>
+          <h2 className="mt-[18px] font-display text-4xl font-semibold leading-[1.09] tracking-[-0.045em] text-lp-ink sm:text-5xl lg:text-[60px]">
+            Antes de empezar
+          </h2>
         </div>
-        <div className="mt-10">
+        <div>
           {FAQS.map((item, i) => (
-            <FaqItem key={i} item={item} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} />
+            <FaqItem key={i} id={`faq-${i}`} item={item} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} />
           ))}
         </div>
       </div>

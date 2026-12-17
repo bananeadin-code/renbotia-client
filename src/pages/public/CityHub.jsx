@@ -63,7 +63,7 @@ export default function CityHub() {
   return (
     <div className="min-h-screen bg-canvas">
       <PublicNav />
-      <section className="relative overflow-hidden">
+      <section className="page-hero relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid" />
         <div className="relative site-container pb-4 pt-14 sm:pt-20">
           <Breadcrumbs

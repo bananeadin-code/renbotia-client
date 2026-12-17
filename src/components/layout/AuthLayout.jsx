@@ -25,7 +25,14 @@ export function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="flex min-h-screen bg-canvas">
       {/* Panel de marca (desktop) */}
-      <aside className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-emerald-950 lg:flex lg:flex-col lg:justify-between lg:p-12 xl:w-[55%]">
+      <aside
+        className="relative hidden w-1/2 overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:w-[55%]"
+        style={{
+          // Diseño Figma: noche verde (#071218) con brillo de marca, como el hero.
+          backgroundImage:
+            'radial-gradient(70% 60% at 15% 0%, rgba(18,169,127,0.35), rgba(18,169,127,0) 60%), linear-gradient(160deg, #0a1f20 0%, #071218 60%)',
+        }}
+      >
         <div aria-hidden="true" className="panel-grid pointer-events-none absolute inset-0" />
         <div
           aria-hidden="true"
@@ -43,12 +50,12 @@ export function AuthLayout({ title, subtitle, children, footer }) {
         </div>
 
         <div className="relative max-w-md">
-          <h2 className="text-3xl font-extrabold leading-tight text-white xl:text-4xl">
+          <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-white xl:text-[44px] xl:leading-[1.08]">
             Tu asistente de WhatsApp con IA, listo en minutos.
           </h2>
           <ul className="mt-8 space-y-4">
             {BENEFITS.map((b) => (
-              <li key={b.text} className="flex items-center gap-3 text-brand-50">
+              <li key={b.text} className="flex items-center gap-3 text-[#e1f5ee]">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-inset ring-white/20">
                   <Icon name={b.icon} size={18} />
                 </span>
@@ -58,7 +65,7 @@ export function AuthLayout({ title, subtitle, children, footer }) {
           </ul>
         </div>
 
-        <p className="relative text-xs text-brand-100/80">
+        <p className="relative text-xs text-[#b4f3db]/80">
           © {new Date().getFullYear()} RenBotIA · Asistentes de WhatsApp con IA
         </p>
       </aside>

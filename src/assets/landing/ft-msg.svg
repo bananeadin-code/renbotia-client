@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="85.9091" height="67.5" viewBox="0 0 85.9091 67.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="renMessage" clip-path="url(#clip0_0_302)">
+<path id="Vector" d="M71.5909 0H14.3182C6.41047 0 0 6.41047 0 14.3182V40.9091C0 48.8168 6.41047 55.2273 14.3182 55.2273H71.5909C79.4986 55.2273 85.9091 48.8168 85.9091 40.9091V14.3182C85.9091 6.41047 79.4986 0 71.5909 0Z" fill="white"/>
+<path id="Vector_2" d="M16.3636 49.091V65.4546L34.7727 49.091" fill="white"/>
+<g id="Vector_3">
+<path d="M18.4091 18.4091H67.5ZM18.4091 30.6819H51.1364Z" fill="black"/>
+<path d="M18.4091 18.4091H67.5M18.4091 30.6819H51.1364" stroke-width="6.13636" stroke-linecap="round" stroke="#12A97F"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_302">
+<rect width="85.9091" height="67.5" fill="white"/>
+</clipPath>
+</defs>
+</svg>

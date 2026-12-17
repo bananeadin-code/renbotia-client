@@ -5,8 +5,7 @@ import { Button } from '../ui/index.jsx';
 import { Logo } from '../ui/Logo.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 import { Icon } from '../ui/Icon.jsx';
-import { GOOGLE_BUSINESS_URL } from '../../lib/seo.js';
-import { reopenConsent } from '../../lib/consent.js';
+import { LandingFooter } from '../landing/LandingFooter.jsx';
 
 const NAV_LINKS = [
   { to: '/soluciones', label: 'Soluciones' },
@@ -25,10 +24,11 @@ export function PublicNav() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-surface/80 backdrop-blur-md">
-      <nav className="site-container flex items-center justify-between py-4">
+    // Diseño Figma: píldora flotante (igual a la de la portada) en todo el sitio.
+    <header className="site-container sticky top-3 z-30 pb-1 sm:top-4">
+      <nav className="flex items-center justify-between rounded-xl border border-line bg-surface/95 py-2 pl-3 pr-2 shadow-[0_10px_30px_-14px_rgba(7,17,26,0.28)] backdrop-blur-md">
         <Link to="/" aria-label="RenBotIA — inicio" onClick={close}>
-          <Logo size={40} />
+          <Logo size={30} />
         </Link>
 
         {/* Desktop */}
@@ -54,7 +54,7 @@ export function PublicNav() {
               </Link>
             </>
           )}
-          <div className="ml-2 border-l border-line/70 pl-2">
+          <div className="ml-1 border-l border-line pl-1.5">
             <ThemeToggle />
           </div>
         </div>
@@ -75,7 +75,7 @@ export function PublicNav() {
 
       {/* Panel del menú móvil */}
       {open && (
-        <div className="border-t border-line bg-surface px-4 py-3 sm:hidden">
+        <div className="mt-2 animate-scale-in rounded-xl border border-line bg-surface px-4 py-3 shadow-pop sm:hidden">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((l) => (
               <NavLink key={l.to} to={l.to} onClick={close} className="nav-link-mobile">
@@ -107,104 +107,14 @@ export function PublicNav() {
   );
 }
 
-// Secciones del footer, agrupadas por tema para que sea fácil de escanear.
-const FOOTER_SECTIONS = [
-  {
-    title: 'Producto',
-    links: [
-      { to: '/soluciones', label: 'Soluciones' },
-      { to: '/precios', label: 'Precios' },
-      { to: '/blog', label: 'Blog' },
-      { to: '/registro', label: 'Crear cuenta' },
-    ],
-  },
-  {
-    title: 'Soporte',
-    links: [
-      { to: '/contacto', label: 'Contacto' },
-      { to: '/status', label: 'Estado del servicio' },
-      ...(GOOGLE_BUSINESS_URL
-        ? [{ href: GOOGLE_BUSINESS_URL, label: 'Encuéntranos en Google', external: true }]
-        : []),
-    ],
-  },
-  {
-    title: 'Legal',
-    links: [
-      { to: '/privacidad', label: 'Privacidad' },
-      { to: '/terminos', label: 'Términos' },
-      { to: '/eliminar-datos', label: 'Eliminar datos' },
-      { action: 'cookies', label: 'Preferencias de cookies' },
-    ],
-  },
-];
-
-function FooterLink({ link }) {
-  const cls = 'text-sm text-muted transition hover:text-fg';
-  if (link.action === 'cookies') {
-    return (
-      <button type="button" onClick={reopenConsent} className={`${cls} text-left`}>
-        {link.label}
-      </button>
-    );
-  }
-  if (link.external) {
-    return (
-      <a href={link.href} target="_blank" rel="noopener noreferrer" className={cls}>
-        {link.label}
-      </a>
-    );
-  }
-  return (
-    <Link to={link.to} className={cls}>
-      {link.label}
-    </Link>
-  );
-}
-
+/**
+ * Footer de todo el sitio público: el mismo del diseño de la portada (olas con
+ * burbujas y tarjeta con enlaces), sin el CTA grande.
+ */
 export function PublicFooter() {
   return (
-    <footer className="mt-16 border-t border-line bg-surface">
-      <div className="site-container py-14">
-        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
-          {/* Marca */}
-          <div className="max-w-xs">
-            <Logo size={30} />
-            <p className="mt-4 text-sm leading-relaxed text-muted">
-              Asistentes de WhatsApp con IA para profesionistas y negocios de México. Atienden y
-              captan clientes las 24 horas.
-            </p>
-            <Link
-              to="/registro"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 transition hover:gap-2.5 dark:text-brand-400"
-            >
-              Crea tu bot gratis
-              <Icon name="arrowRight" size={16} />
-            </Link>
-          </div>
-
-          {/* Columnas por sección */}
-          {FOOTER_SECTIONS.map((section) => (
-            <div key={section.title}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-subtle">
-                {section.title}
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {section.links.map((link) => (
-                  <li key={link.label}>
-                    <FooterLink link={link} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Barra inferior */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 text-sm text-muted sm:flex-row">
-          <span>© {new Date().getFullYear()} RenBotIA · Asistentes de WhatsApp con IA</span>
-        </div>
-      </div>
-    </footer>
+    <div className="mt-16">
+      <LandingFooter showCta={false} />
+    </div>
   );
 }

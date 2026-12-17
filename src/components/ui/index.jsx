@@ -17,10 +17,11 @@ export function Button({
   // Emil: transiciones con propiedades EXPLÍCITAS (no `all`), curva fuerte, y
   // feedback de presión (scale 0.97) para que el botón se sienta físico.
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[transform,background-color,box-shadow,color,opacity] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-[transform,background-color,box-shadow,color,opacity] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed';
   const variants = {
+    // Diseño Figma: verde profundo sólido (#0a6b4f); en oscuro, el verde de marca.
     primary:
-      'bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-card hover:from-brand-500 hover:to-brand-700 hover:shadow-elevated [@media(hover:hover)]:hover:-translate-y-px',
+      'bg-brand-700 text-white shadow-card hover:bg-brand-600 hover:shadow-elevated dark:bg-brand-600 dark:hover:bg-brand-500 [@media(hover:hover)]:hover:-translate-y-px',
     secondary: 'bg-surface text-fg border border-line shadow-card hover:bg-surface2',
     ghost: 'text-muted hover:bg-surface2 hover:text-fg',
     danger: 'bg-red-600 text-white shadow-card hover:bg-red-700',
@@ -47,7 +48,7 @@ export function Input({ label, error, className = '', 'aria-describedby': descri
       {label && <span className="mb-1 block text-sm font-medium text-fg">{label}</span>}
       <input
         className={clsx(
-          'w-full rounded-lg border bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-subtle',
+          'w-full rounded-[10px] border bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-subtle',
           'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30',
           error ? 'border-red-400' : 'border-line',
           className
@@ -71,7 +72,7 @@ export function Textarea({ label, error, className = '', 'aria-describedby': des
       {label && <span className="mb-1 block text-sm font-medium text-fg">{label}</span>}
       <textarea
         className={clsx(
-          'w-full rounded-lg border bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-subtle',
+          'w-full rounded-[10px] border bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-subtle',
           'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30',
           error ? 'border-red-400' : 'border-line',
           className
@@ -93,7 +94,7 @@ export { Select } from './Select.jsx';
 
 export function Card({ children, className = '', ...rest }) {
   return (
-    <div {...rest} className={clsx('glass rounded-2xl p-5', className)}>
+    <div {...rest} className={clsx('glass rounded-[22px] p-5', className)}>
       {children}
     </div>
   );
@@ -102,12 +103,12 @@ export function Card({ children, className = '', ...rest }) {
 export function Badge({ children, color = 'slate' }) {
   const colors = {
     slate: 'bg-surface2 text-muted',
-    green: 'bg-brand-500/15 text-brand-700 dark:text-brand-300',
+    green: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',
     amber: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
     red: 'bg-red-500/15 text-red-700 dark:text-red-300',
   };
   return (
-    <span className={clsx('inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium', colors[color])}>
+    <span className={clsx('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold', colors[color])}>
       {children}
     </span>
   );

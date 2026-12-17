@@ -20,7 +20,7 @@ export default function Solutions() {
     <div className="min-h-screen bg-canvas">
       <PublicNav />
 
-      <section className="relative overflow-hidden">
+      <section className="page-hero relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid" />
         <div className="relative site-container pb-2 pt-14 text-center sm:pt-20">
           <h1 className="text-4xl font-extrabold tracking-tight text-fg sm:text-6xl">

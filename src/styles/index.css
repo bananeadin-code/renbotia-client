@@ -18,25 +18,26 @@
   /* Avisa al navegador el tema real (claro u oscuro, según el toggle) para que
      controles nativos, barras de desplazamiento y el lienzo inicial coincidan. */
   color-scheme: light;
-  --canvas: 248 250 252; /* slate-50  */
-  --surface: 255 255 255; /* white     */
-  --surface-2: 241 245 249; /* slate-100 */
-  --fg: 15 23 42; /* ink-900   */
-  --muted: 100 116 139; /* slate-500 */
-  --subtle: 148 163 184; /* slate-400 */
-  --line: 226 232 240; /* slate-200 */
-  --glow: 16 185 129; /* emerald-500: color del brillo/spotlight */
+  /* Paleta del diseño Figma (portada nueva): blancos con tinte menta. */
+  --canvas: 247 250 248; /* #f7faf8 */
+  --surface: 255 255 255; /* white   */
+  --surface-2: 237 245 241; /* #edf5f1 menta */
+  --fg: 15 23 42; /* #0f172a */
+  --muted: 71 85 105; /* #475569 */
+  --subtle: 100 116 139; /* #64748b */
+  --line: 226 236 230; /* #e2ece6 */
+  --glow: 34 185 138; /* #22b98a */
   /* Paleta de marca (tailwind `brand-*`). El oscuro la redefine más suave. */
   --brand-50: 236 253 246;
-  --brand-100: 209 250 231;
+  --brand-100: 209 250 231; /* #d1fae7 chips */
   --brand-200: 167 240 209;
-  --brand-300: 111 224 182;
-  --brand-400: 52 201 154;
-  --brand-500: 18 169 127;
+  --brand-300: 125 218 183; /* #7ddab7 */
+  --brand-400: 34 185 138; /* #22b98a */
+  --brand-500: 18 169 127; /* #12a97f marca */
   --brand-600: 14 138 104;
-  --brand-700: 12 111 85;
-  --brand-800: 13 88 68;
-  --brand-900: 11 70 56;
+  --brand-700: 10 107 79; /* #0a6b4f verde profundo (botones) */
+  --brand-800: 9 96 73; /* #096049 */
+  --brand-900: 19 59 51; /* #133b33 */
   --glass-border: 255 255 255; /* borde-luz para superficies cristalinas */
   --glass-alpha: 0.72; /* opacidad de las superficies glass (claro) */
   /* Curvas de easing FUERTES (Emil Kowalski). Las built-in de CSS son débiles;
@@ -51,26 +52,61 @@
   /* Oscuro SUAVE: grafito (no negro azulado) y marca en verde jade apagado en
      lugar de menta brillante, para que acentos, brillos y aurora se vean
      tranquilos y no neón. Mismos efectos que el claro, con menos intensidad. */
-  --canvas: 19 24 31; /* #13181f grafito     */
-  --surface: 26 32 41; /* #1a2029 panel       */
-  --surface-2: 35 42 53; /* #232a35 inset/hover */
-  --fg: 232 237 243;
-  --muted: 160 170 184;
-  --subtle: 118 130 146;
-  --line: 46 54 67; /* #2e3643 borde       */
-  --glow: 120 196 170; /* jade suave         */
+  /* Oscuro del diseño Figma: verdes noche (#071218) en vez de grafito. */
+  --canvas: 8 19 23; /* #081317 */
+  --surface: 15 30 33; /* #0f1e21 panel */
+  --surface-2: 21 41 43; /* #15292b inset/hover */
+  --fg: 232 241 237;
+  --muted: 167 186 181;
+  --subtle: 128 148 144;
+  --line: 33 55 55; /* #213737 */
+  --glow: 34 185 138;
   --glass-border: 160 170 184;
   --glass-alpha: 0.62;
-  --brand-50: 230 242 237;
-  --brand-100: 206 232 221;
-  --brand-200: 178 219 202;
-  --brand-300: 150 207 185; /* texto de acento: menta apagado legible */
-  --brand-400: 112 186 160;
-  --brand-500: 64 160 130;
-  --brand-600: 42 133 107; /* botones: contraste con texto blanco */
-  --brand-700: 34 110 89;
-  --brand-800: 30 84 70;
-  --brand-900: 27 62 54;
+  --brand-50: 225 246 235;
+  --brand-100: 209 250 231;
+  --brand-200: 180 243 219;
+  --brand-300: 125 218 183; /* #7ddab7 texto de acento */
+  --brand-400: 34 185 138;
+  --brand-500: 18 169 127;
+  --brand-600: 14 138 104; /* botones: contraste con texto blanco */
+  --brand-700: 10 107 79;
+  --brand-800: 9 96 73;
+  --brand-900: 19 59 51;
+}
+
+/* ── Landing (diseño Figma "Proposal OB") ─────────────────────
+   Paleta propia de la portada. Las secciones oscuras (hero, recorrido, planes,
+   CTA y footer) son iguales en ambos temas; las claras cambian con el tema y en
+   oscuro usan verdes profundos del mismo diseño (no el grafito del panel). */
+/* Globales para usarlos también en nav/footer de todo el sitio. */
+:root {
+  --lp-page: 255 255 255; /* fondo de las secciones claras */
+  --lp-soft: 247 250 248; /* #f7faf8 tarjetas */
+  --lp-mint: 237 245 241; /* #edf5f1 paneles */
+  --lp-mint-2: 209 250 231; /* #d1fae7 chips/acentos */
+  --lp-card: 255 255 255;
+  --lp-ink: 15 23 42; /* #0f172a títulos */
+  --lp-body: 71 85 105; /* #475569 texto */
+  --lp-faint: 100 116 139; /* #64748b captions */
+  --lp-line: 226 236 230; /* #e2ece6 bordes */
+  --lp-deep: 10 107 79; /* #0a6b4f verde profundo (botones/acentos) */
+  --lp-eyebrow: 9 96 73; /* #096049 */
+  --lp-ring: 178 217 203; /* #b2d9cb */
+}
+.dark {
+  --lp-page: 8 19 23; /* #081317 */
+  --lp-soft: 14 29 32;
+  --lp-mint: 15 33 35;
+  --lp-mint-2: 22 64 52;
+  --lp-card: 17 34 37;
+  --lp-ink: 232 241 237;
+  --lp-body: 167 186 181;
+  --lp-faint: 128 148 144;
+  --lp-line: 33 55 55;
+  --lp-deep: 18 169 127; /* en oscuro el acento sube a #12a97f para contraste */
+  --lp-eyebrow: 125 218 183; /* #7ddab7 */
+  --lp-ring: 36 74 66;
 }
 
 @layer base {
@@ -106,7 +142,7 @@
   h1,
   h2 {
     @apply text-fg font-display;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em; /* titulares compactos como en el diseño */
   }
   h3 {
     @apply text-fg;
@@ -165,19 +201,16 @@
      Translúcida + desenfoque + borde de luz sutil + sombra flotante. Pensada
      para ser DISCRETA ("no marcada"): deja entrever el gradiente del fondo sin
      sacrificar legibilidad. Degrada con gracia si el navegador no soporta blur. */
+  /* Rediseño (Figma): tarjetas planas y sólidas con borde menta y sombra
+     suave, en lugar del cristal translúcido. Se conserva el nombre de la clase
+     para no tocar los componentes que la usan. */
   .glass {
-    background-color: rgb(var(--surface) / var(--glass-alpha));
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    border: 1px solid rgb(var(--glass-border) / 0.55);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.45),
-      0 10px 30px -14px rgba(2, 6, 23, 0.2);
+    background-color: rgb(var(--surface));
+    border: 1px solid rgb(var(--line));
+    box-shadow: 0 1px 2px rgba(10, 107, 79, 0.04), 0 12px 32px -20px rgba(10, 107, 79, 0.18);
   }
   .dark .glass {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.05),
-      0 16px 36px -16px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -18px rgba(0, 0, 0, 0.6);
   }
   /* Fallback: sin backdrop-filter → superficie sólida y legible. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -271,7 +304,7 @@
   }
   /* Eyebrow: etiqueta pequeña en mayúsculas sobre los títulos de sección */
   .eyebrow {
-    @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400;
+    @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-800 dark:text-brand-300;
   }
   /* Rejilla blanca para paneles SIEMPRE oscuros (auth, CTA), independiente del tema */
   .panel-grid {
@@ -563,5 +596,43 @@
   .typing-dot,
   .chat-msg-in {
     animation: none;
+  }
+}
+
+/* Landing: burbujas del footer que flotan suave (respeta reduced-motion). */
+@keyframes lp-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(6px, -8px, 0); }
+}
+.lp-drift {
+  animation: lp-drift 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-drift { animation: none; }
+}
+
+/* ── Cabecera oscura de páginas públicas (diseño Figma) ──
+   Noche verde con brillo de marca, igual al hero de la portada. Redefine los
+   tokens dentro de la sección para que text-fg / text-muted / bg-surface se
+   vean bien sobre el fondo oscuro sin tocar cada elemento. Empieza detrás de la
+   navegación flotante. */
+.page-hero {
+  --fg: 255 255 255;
+  --muted: 209 228 221;
+  --subtle: 180 200 194;
+  --line: 60 92 88;
+  --surface: 12 30 34;
+  --surface-2: 18 40 43;
+  color-scheme: dark;
+  margin-top: -84px;
+  padding-top: 84px;
+  padding-bottom: 3.5rem;
+  background-image:
+    radial-gradient(60% 70% at 12% 0%, rgba(18, 169, 127, 0.32), rgba(18, 169, 127, 0) 60%),
+    linear-gradient(180deg, #0a1f20 0%, #071218 100%);
+}
+@media (min-width: 640px) {
+  .page-hero {
+    padding-bottom: 4.5rem;
   }
 }
