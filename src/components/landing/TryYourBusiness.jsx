@@ -275,7 +275,7 @@ export function TryYourBusiness() {
         </div>
 
         {/* Teléfono con el chat de prueba (real, no una imagen) */}
-        <div className="relative flex min-h-[470px] items-center justify-center py-4">
+        <div className="relative flex min-h-[470px] flex-col items-center justify-center gap-5 py-4 lg:gap-0">
           <div aria-hidden="true" className="absolute left-1/2 top-1/2 size-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-lp-ring sm:size-[622px]" />
           <div aria-hidden="true" className="absolute left-1/2 top-1/2 size-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-lp-ring sm:size-[481px]" />
           <div className="relative w-full max-w-[340px] -rotate-2 overflow-hidden rounded-[32px] border-8 border-night-600 shadow-[0_30px_60px_rgba(10,107,79,0.14)] [&>div]:rounded-none [&>div]:border-0 [&>div]:shadow-none">
@@ -295,7 +295,9 @@ export function TryYourBusiness() {
               <DemoChat className="w-full" heightClass="h-[400px]" botName="Asistente Legal" />
             )}
           </div>
-          <div className="absolute bottom-6 right-0 flex items-center gap-2.5 rounded-2xl border border-lp-line bg-lp-card p-3 shadow-[0_14px_20px_rgba(10,107,79,0.09)] sm:right-4">
+          {/* "Atención 24/7": debajo del teléfono en celular/tablet (para no tapar el
+              campo de mensaje); flotando a un costado en desktop. */}
+          <div className="relative flex items-center gap-2.5 rounded-2xl border border-lp-line bg-lp-card p-3 shadow-[0_14px_20px_rgba(10,107,79,0.09)] lg:absolute lg:right-0 lg:top-[56%] xl:right-4">
             <span className="grid size-11 place-items-center rounded-xl bg-[#d1fae7]">
               <img src={icCheck} alt="" width={24} height={24} />
             </span>
