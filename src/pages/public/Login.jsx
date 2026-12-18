@@ -11,6 +11,7 @@ import { useSeo } from '../../lib/seo.js';
 import { PAGE_SEO } from '../../content/pages.js';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { passkeysSupported, PasskeyCancelled } from '../../lib/passkeys.js';
+import { pathAfterAuth } from '../../lib/conversions.js';
 
 export default function Login() {
   useSeo(PAGE_SEO.login);
@@ -53,7 +54,7 @@ export default function Login() {
       } else if (res.needsEmailVerification) {
         setPending({ mode: 'verify_email', email: res.email, devCode: res.devCode });
       } else {
-        navigate(from, { replace: true });
+        navigate(pathAfterAuth(from), { replace: true });
       }
     } catch (err) {
       setError(err.response?.data?.message || 'No se pudo iniciar sesión');
@@ -67,7 +68,7 @@ export default function Login() {
     setPasskeyBusy(true);
     try {
       const r = await passkeyLogin();
-      if (!r?.needsContext) navigate(from, { replace: true });
+      if (!r?.needsContext) navigate(pathAfterAuth(from), { replace: true });
     } catch (err) {
       if (err instanceof PasskeyCancelled) return;
       setError(err.response?.data?.message || err.message || 'No se pudo entrar con tu llave de acceso.');
@@ -83,7 +84,7 @@ export default function Login() {
         title={pendingContext.name ? `Hola, ${pendingContext.name.split(' ')[0]}` : '¿A dónde quieres entrar?'}
         subtitle="Elige si entras como dueño de tu negocio o a un proyecto donde colaboras"
       >
-        <ContextChooser onDone={() => navigate(from, { replace: true })} />
+        <ContextChooser onDone={() => navigate(pathAfterAuth(from), { replace: true })} />
       </AuthLayout>
     );
   }
@@ -109,7 +110,7 @@ export default function Login() {
           email={pending.email}
           mode={pending.mode}
           devCode={pending.devCode}
-          onVerified={() => navigate(from, { replace: true })}
+          onVerified={() => navigate(pathAfterAuth(from), { replace: true })}
         />
       </AuthLayout>
     );
@@ -135,7 +136,7 @@ export default function Login() {
         </Button>
       )}
       <GoogleButton
-        onSuccess={() => navigate(from, { replace: true })}
+        onSuccess={() => navigate(pathAfterAuth(from), { replace: true })}
         onError={(e) => setError(e.response?.data?.message || 'No se pudo entrar con Google.')}
       />
       <form onSubmit={handleSubmit} noValidate className="space-y-4">

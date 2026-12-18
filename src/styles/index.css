@@ -636,3 +636,92 @@
     padding-bottom: 4.5rem;
   }
 }
+
+/* ── Páginas de gracias (guía de movimiento, módulo v2 "agradecimiento") ──
+   Video de fondo: zoom lento de 1.08 a 1.18 con un leve desplazamiento, ida y
+   vuelta (18 s por sentido). Ícono: halo que se expande a 22 px (2 s, bucle) y
+   palomita que se dibuja (800 ms, espera 300 ms). Entradas: tarjeta desde 24 px
+   y escala 0.96 (800 ms); filas desde 10 px con retrasos de 150 ms (600 ms). */
+.ty {
+  --ty-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ty-video {
+  transform-origin: 60% 55%;
+  animation: ty-zoom 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ty-zoom {
+  from {
+    transform: scale(1.08) translate(0, 0);
+  }
+  to {
+    transform: scale(1.18) translate(-1.5%, -1%);
+  }
+}
+.ty-icon {
+  animation: ty-ping 2s ease-out infinite;
+}
+@keyframes ty-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(90, 225, 175, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgba(90, 225, 175, 0);
+  }
+}
+.ty-check {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: ty-draw 0.8s var(--ty-ease) 0.3s forwards;
+}
+@keyframes ty-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ty-card {
+  animation: ty-card 0.8s var(--ty-ease) both;
+}
+@keyframes ty-card {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+.ty-row {
+  animation: ty-row 0.6s var(--ty-ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes ty-row {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.ty-cta {
+  transition:
+    transform 0.35s var(--ty-ease),
+    box-shadow 0.35s var(--ty-ease),
+    background-color 0.3s ease;
+}
+.ty-cta:hover {
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ty-video,
+  .ty-icon,
+  .ty-card,
+  .ty-row {
+    animation: none;
+  }
+  /* La palomita se ve completa, sin dibujarse. */
+  .ty-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ty-cta,
+  .ty-cta:hover {
+    transition: none;
+    transform: none;
+  }
+}

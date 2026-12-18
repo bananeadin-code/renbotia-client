@@ -1,16 +1,17 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatedChatDemo } from '../whatsapp/AnimatedChatDemo.jsx';
 import heroImg from '../../assets/landing/hero.jpg';
+import heroVideo from '../../assets/gracias/fondo.mp4';
 import icApi from '../../assets/landing/ic-hero-api.svg';
 import icPrivacy from '../../assets/landing/ic-hero-privacy.svg';
 import icDownload from '../../assets/landing/ic-hero-download.svg';
 import icCheck from '../../assets/landing/ic-hero-check.svg';
 
-// Video de portada (opcional). Cuando tengas el clip: colócalo en client/public/
-// (MP4 H.264, corto, en loop y SIN audio) y pon su ruta aquí, p. ej.
-// '/portada.mp4'. Mientras esté vacío se muestra la imagen del diseño.
-const HERO_VIDEO_SRC = '';
+// Video de portada (10 s en loop, sin audio, ~300 KB). La imagen del diseño es un
+// cuadro de la misma escena y se usa como póster mientras carga. Mismo archivo
+// que el fondo de las páginas de gracias (se descarga una sola vez).
+const HERO_VIDEO_SRC = heroVideo;
 
 const TRUST = [
   { icon: icApi, title: 'API oficial de WhatsApp', desc: 'Tu propio número de WhatsApp Business, con el proceso de Meta.', to: '/soluciones' },
@@ -22,18 +23,43 @@ const TRUST = [
 /** Hero de la portada (diseño Figma): foto/video de fondo con degradado oscuro. */
 export function LandingHero() {
   const videoRef = useRef(null);
-  const [paused, setPaused] = useState(false);
-
-  function toggleVideo() {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      v.play();
-      setPaused(false);
-    } else {
-      v.pause();
-      setPaused(true);
+  // Con "reducir movimiento" el video arranca en pausa (se ve el póster).
+  const [paused, setPaused] = useState(() => {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
     }
+  });
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  // Solo se reproduce mientras se ve (en pantalla y con la pestaña activa) y si
+  // la persona no lo pausó: ahorra batería y datos en celular.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return undefined;
+    let onScreen = true;
+    const sync = () => {
+      if (!pausedRef.current && onScreen && !document.hidden) v.play().catch(() => {});
+      else v.pause();
+    };
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      sync();
+    });
+    io.observe(v);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [paused]);
+
+  // El efecto de arriba reproduce o pausa según este estado.
+  function toggleVideo() {
+    setPaused((p) => !p);
   }
 
   return (
@@ -44,7 +70,6 @@ export function LandingHero() {
           ref={videoRef}
           src={HERO_VIDEO_SRC}
           poster={heroImg}
-          autoPlay
           muted
           loop
           playsInline

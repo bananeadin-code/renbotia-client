@@ -28,6 +28,7 @@ const Solutions = lazy(() => import('./pages/public/Solutions.jsx'));
 const Solution = lazy(() => import('./pages/public/Solution.jsx'));
 const CityHub = lazy(() => import('./pages/public/CityHub.jsx'));
 const Status = lazy(() => import('./pages/public/Status.jsx'));
+const ThankYou = lazy(() => import('./pages/public/ThankYou.jsx'));
 const Contact = lazy(() => import('./pages/public/Contact.jsx'));
 const Legal = lazy(() => import('./pages/public/Legal.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
@@ -106,6 +107,9 @@ export default function App() {
       <Route path="/recuperar" element={<ForgotPassword />} />
       <Route path="/restablecer" element={<ResetPassword />} />
       <Route path="/aceptar-invitacion" element={<AcceptInvitation />} />
+      {/* Páginas de agradecimiento (conversiones; noindex) */}
+      <Route path="/gracias-prueba-gratis" element={<ThankYou kind="free" />} />
+      <Route path="/gracias-suscripcion" element={<ThankYou kind="subscription" />} />
       <Route path="/w/:key" element={<WidgetChat />} />
 
       {/* Onboarding (requiere sesión, pero no negocio) */}

@@ -267,7 +267,8 @@ export default function OnboardingWizard() {
       await botConfigApi.update({ tone: cfg.tone, faqs: cfg.faqs }).catch(() => {});
     }
     await loadBusiness();
-    navigate('/dashboard', { replace: true });
+    // Pagó un plan: página de gracias (manda la conversión de compra).
+    navigate('/gracias-suscripcion', { replace: true });
   }
 
   // Cerró el pago sin pagar: su cuenta ya existe en Free.

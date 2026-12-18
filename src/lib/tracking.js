@@ -8,7 +8,14 @@
  * - Cada evento lleva `event_id`, el mismo que el servidor manda a la API de
  *   Conversiones de Meta: así Meta cuenta una sola conversión.
  *
- * Eventos (dataLayer): sign_up · channel_connected · purchase.
+ * Eventos (dataLayer), para configurar las etiquetas en GTM:
+ *  - sign_up_free           → en /gracias-prueba-gratis (Meta: CompleteRegistration).
+ *  - subscription_purchase  → en /gracias-suscripcion, con value, currency (MXN)
+ *                             y transaction_id (Meta: Purchase).
+ *  - purchase               → compra de créditos extra (Meta: Purchase).
+ *  - channel_connected      → conectó WhatsApp, Messenger, Instagram o el chat web.
+ * Todos traen event_id (y meta_event en los dos primeros) para que el Píxel use
+ * el mismo nombre e id que la API de Conversiones del servidor.
  */
 import { getConsent, onConsentChange } from './consent.js';
 

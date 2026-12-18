@@ -4,7 +4,15 @@ import { setAccessToken, setActiveBusinessId } from '../api/axios.js';
 import { getReferral } from '../lib/referral.js';
 import { getAcquisition } from '../lib/attribution.js';
 import { getConsent } from '../lib/consent.js';
-import { track } from '../lib/tracking.js';
+import { queueConversion } from '../lib/conversions.js';
+
+/** Conversión de registro, pendiente para la página de gracias (evento del dataLayer: sign_up_free). */
+function queueSignup(method, uid, email) {
+  queueConversion('signup', {
+    event: 'sign_up_free',
+    params: { method, event_id: `reg_${uid}`, meta_event: 'CompleteRegistration', user_data: { email } },
+  });
+}
 
 /**
  * Estado de autenticación. El access token se guarda en memoria (y se inyecta
@@ -74,10 +82,11 @@ export const useAuthStore = create((set, get) => ({
   async verifyEmail(email, code) {
     const data = await authApi.verifyEmail({ email, code });
     const r = get()._finish(data);
-    // Registro completo: conversión (mismo event_id que el servidor manda a Meta).
+    // Registro completo: la conversión se manda en /gracias-prueba-gratis
+    // (mismo event_id que el servidor manda a Meta).
     const u = data?.user;
     const uid = u?._id || u?.id;
-    if (uid) track('sign_up', { method: 'email', event_id: `reg_${uid}`, user_data: { email: u.email } });
+    if (uid) queueSignup('email', uid, u.email);
     return r.needsContext ? r : r.user;
   },
 
@@ -100,9 +109,7 @@ export const useAuthStore = create((set, get) => ({
     const data = await authApi.google(credential, getReferral(), getAcquisition(getConsent()?.ads));
     const r = get()._finish(data);
     const gid = data?.user?._id || data?.user?.id;
-    if (data?.isNewUser && gid) {
-      track('sign_up', { method: 'google', event_id: `reg_${gid}`, user_data: { email: data.user.email } });
-    }
+    if (data?.isNewUser && gid) queueSignup('google', gid, data.user.email);
     return r.needsContext ? r : r.user;
   },
 

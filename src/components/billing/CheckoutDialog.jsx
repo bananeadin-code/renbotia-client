@@ -6,6 +6,7 @@ import { Button, Alert, Spinner } from '../ui/index.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { CardSetup } from './CardSetup.jsx';
 import { track } from '../../lib/tracking.js';
+import { queueConversion } from '../../lib/conversions.js';
 
 /**
  * Pago DENTRO del sitio con "tarjeta primero" (como Render): si el negocio aún
@@ -85,13 +86,29 @@ export function CheckoutDialog({ open, onClose, kind, planKey, cycle = 'mensual'
       if (status !== 'succeeded') throw new Error('Tu banco no aprobó el cargo. Intenta con otra tarjeta.');
       try {
         const result = await billingApi.confirm({ paymentIntentId: data.paymentIntentId });
-        if (kind === 'plan' || kind === 'credits') {
+        const value = Number(data.amountMXN ?? total) || 0;
+        if (kind === 'plan') {
+          // Suscripción: la conversión se manda en /gracias-suscripcion (quien
+          // abrió este diálogo navega ahí al recibir onSuccess).
+          queueConversion('subscription', {
+            event: 'subscription_purchase',
+            params: {
+              transaction_id: data.paymentIntentId,
+              event_id: `pay_${data.paymentIntentId}`,
+              meta_event: 'Purchase',
+              value,
+              currency: 'MXN',
+              items: [{ item_id: planKey, item_name: itemName }],
+            },
+            info: { planKey, planName: itemName, cycle, value },
+          });
+        } else if (kind === 'credits') {
           track('purchase', {
             transaction_id: data.paymentIntentId,
             event_id: `pay_${data.paymentIntentId}`,
-            value: Number(data.amountMXN ?? total) || 0,
+            value,
             currency: 'MXN',
-            items: [{ item_id: planKey || packKey, item_name: itemName }],
+            items: [{ item_id: packKey, item_name: itemName }],
           });
         }
         onSuccess?.(result);

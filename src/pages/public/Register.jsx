@@ -6,6 +6,7 @@ import { Button, Input, Alert, PasswordInput } from '../../components/ui/index.j
 import { useForm, v } from '../../lib/useForm.js';
 import { AuthLayout } from '../../components/layout/AuthLayout.jsx';
 import { GoogleButton } from '../../components/auth/GoogleButton.jsx';
+import { fireConversion, pathAfterAuth } from '../../lib/conversions.js';
 import { OtpForm } from '../../components/auth/OtpForm.jsx';
 import { ContextChooser } from '../../components/auth/ContextChooser.jsx';
 import { useSeo } from '../../lib/seo.js';
@@ -46,9 +47,12 @@ export default function Register() {
       /* noop */
     }
     if (inviteToken) {
+      // Colaborador invitado: no pasa por la página de gracias; la conversión se manda ya.
+      fireConversion('signup');
       navigate(`/aceptar-invitacion?token=${inviteToken}`, { replace: true });
     } else {
-      navigate('/onboarding', { replace: true });
+      // Cuenta nueva: primero la página de gracias (manda la conversión), luego el onboarding.
+      navigate(pathAfterAuth('/onboarding'), { replace: true });
     }
   }
 

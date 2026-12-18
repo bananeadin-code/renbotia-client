@@ -119,8 +119,14 @@ export default function Billing() {
 
   // Tras un pago exitoso: refresca balance, historial y muestra confirmación.
   async function onCheckoutSuccess(result) {
+    const paidPlan = checkout?.kind === 'plan';
     setCheckout(null);
     await refresh();
+    // Pagó un plan: página de gracias (manda la conversión de compra).
+    if (paidPlan) {
+      navigate('/gracias-suscripcion');
+      return;
+    }
     try {
       const payData = await billingApi.payments();
       setPayments(payData.payments);

@@ -49,6 +49,8 @@ jobs:
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_GTM_ID: ${{ vars.VITE_GTM_ID }}
+          # WhatsApp de soporte (solo dígitos, con lada 52…) para las páginas de gracias. Opcional.
+          VITE_SUPPORT_WHATSAPP: ${{ vars.VITE_SUPPORT_WHATSAPP }}
 
       - name: Generar el enrutador de CloudFront
         run: node scripts/gen-edge-router.mjs
