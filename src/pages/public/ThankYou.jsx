@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Logo } from '../../components/ui/Logo.jsx';
 import { useSeo } from '../../lib/seo.js';
-import { fireConversion } from '../../lib/conversions.js';
+import { fireConversion, peekConversion } from '../../lib/conversions.js';
+import { useAuthStore } from '../../store/authStore.js';
 import video from '../../assets/gracias/fondo.mp4';
 import poster from '../../assets/gracias/poster.jpg';
 
@@ -131,12 +132,32 @@ export default function ThankYou({ kind = 'free' }) {
   const page = PAGES[kind] || PAGES.free;
   useSeo({ title: page.seoTitle, description: page.subtitle, path: page.path, noindex: true });
 
+  const convKind = kind === 'subscription' ? 'subscription' : 'signup';
+  // Solo para quien acaba de registrarse o pagar un plan EN ESTA PESTAÑA (también
+  // si recarga). Quien llega por la URL sin haberlo hecho se redirige.
+  const [eligible] = useState(() => Boolean(peekConversion(convKind)));
+  const authLoading = useAuthStore((s) => s.loading);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
   // Conversión: se manda una vez al cargar; sus datos (plan, monto) se muestran.
   const [conv, setConv] = useState(null);
   useEffect(() => {
-    setConv(fireConversion(kind === 'subscription' ? 'subscription' : 'signup'));
-  }, [kind]);
+    if (eligible) setConv(fireConversion(convKind));
+  }, [eligible, convKind]);
   const info = conv?.info || null;
+
+  if (!eligible) {
+    if (authLoading) return <div className="min-h-screen bg-night" />;
+    const to =
+      kind === 'subscription'
+        ? isAuthenticated
+          ? '/dashboard/facturacion'
+          : '/login'
+        : isAuthenticated
+          ? '/dashboard'
+          : '/registro';
+    return <Navigate to={to} replace />;
+  }
 
   const help =
     kind === 'subscription'

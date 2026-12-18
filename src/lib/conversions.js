@@ -53,6 +53,15 @@ export function queueConversion(kind, conv) {
   }
 }
 
+/**
+ * La conversión de este tipo guardada en esta pestaña (mandada o no), sin
+ * mandarla. null si en esta sesión no hubo registro / pago de plan.
+ */
+export function peekConversion(kind) {
+  const conv = read(kind);
+  return conv?.event ? conv : null;
+}
+
 /** ¿Hay una conversión de este tipo que todavía no se mandó? */
 export function hasPendingConversion(kind) {
   const conv = read(kind);
