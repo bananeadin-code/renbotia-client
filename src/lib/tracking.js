@@ -24,7 +24,8 @@
  */
 import { getConsent, onConsentChange } from './consent.js';
 
-const GTM_ID = import.meta.env.VITE_GTM_ID || '';
+// Contenedor de GTM (público, como el ID del Píxel). VITE_GTM_ID lo puede reemplazar.
+const GTM_ID = import.meta.env.VITE_GTM_ID || 'GTM-KVT5RJQX';
 // Identificador del Píxel (es público: aparece en el código de cualquier sitio que lo usa).
 const META_PIXEL_ID = String(import.meta.env.VITE_META_PIXEL_ID || '1659614902032027').replace(/\D/g, '');
 
