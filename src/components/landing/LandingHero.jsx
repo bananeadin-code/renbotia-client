@@ -106,8 +106,8 @@ export function LandingHero() {
               <span className="font-extrabold text-[#d1fae7]">las 24 horas.</span>
             </h1>
             <p className="mt-5 max-w-[651px] text-[17px] leading-[1.62] text-[#e1f5ee] sm:text-[18px]">
-              Responde las dudas de tus clientes, agenda citas y capta prospectos usando la información de tu negocio. Tú
-              lo configuras en minutos, sin código.
+              Responde las dudas de tus clientes con la información de tu negocio y te avisa cuando alguien está listo
+              para comprar. Con el plan Elite, además agenda citas. Tú lo configuras en minutos, sin código.
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link

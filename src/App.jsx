@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { trackPageView } from './lib/tracking.js';
 import { useAuthStore } from './store/authStore.js';
 import { useThemeStore } from './store/themeStore.js';
 import { ProtectedRoute } from './router/ProtectedRoute.jsx';
@@ -73,6 +74,12 @@ function RouteFallback() {
 export default function App() {
   const bootstrap = useAuthStore((s) => s.bootstrap);
   const initTheme = useThemeStore((s) => s.init);
+  const { pathname } = useLocation();
+
+  // PageView del Píxel de Meta en cada cambio de página (solo con consentimiento).
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
 
   // Al cargar la app: recupera sesión (cookie de refresh) e inicializa el tema.
   // El widget web (/w/…) corre en un iframe ajeno y no usa sesión: no se intenta
