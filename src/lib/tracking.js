@@ -1,10 +1,12 @@
 /**
  * Medición de campañas: Píxel de Meta + Google Tag Manager, con consentimiento.
  *
- * - Antes de decidir, todo arranca en "denegado": no se carga ninguna etiqueta
- *   de publicidad ni cookie de medición.
- * - Si la persona acepta, se cargan el Píxel de Meta (META_PIXEL_ID) y GTM
- *   (VITE_GTM_ID). Si después rechaza, el Píxel deja de mandar datos.
+ * - Google: modo de consentimiento AVANZADO. GTM (VITE_GTM_ID) carga siempre,
+ *   con todo en "denegado" hasta que la persona acepte: sin aceptación, las
+ *   etiquetas de Google no guardan cookies y solo mandan señales anónimas que
+ *   Google usa para ESTIMAR conversiones (modelado). Al aceptar pasa a "granted".
+ * - Meta no tiene ese modo: el Píxel (META_PIXEL_ID) solo carga si la persona
+ *   acepta. Si después rechaza, deja de mandar datos.
  * - El Píxel se maneja AQUÍ, no dentro de GTM: así cada evento lleva el mismo
  *   event_id que el servidor manda a la API de Conversiones y Meta cuenta una
  *   sola conversión. En GTM NO debe haber etiquetas del Píxel de Meta (se
@@ -47,6 +49,9 @@ function applyConsent(c, mode) {
     ad_user_data: v,
     ad_personalization: v,
     analytics_storage: v,
+    // Solo en el valor inicial: da tiempo a que el aviso responda antes de que
+    // las etiquetas se disparen.
+    ...(mode === 'default' ? { wait_for_update: 500 } : {}),
   });
 }
 
@@ -103,18 +108,16 @@ export function initTracking() {
   if (window.location.pathname.startsWith('/w/')) return;
   const c = getConsent();
   applyConsent(c, 'default');
-  if (c?.ads) {
-    loadGtm();
-    loadPixel();
-  }
+  // Sin cookies de anuncios: Google quita identificadores de los clics y pasa
+  // los datos del anuncio por la URL para poder estimar la conversión.
+  gtag('set', 'ads_data_redaction', true);
+  gtag('set', 'url_passthrough', true);
+  loadGtm(); // siempre: las etiquetas de Google respetan el consentimiento
+  if (c?.ads) loadPixel();
   onConsentChange((next) => {
     applyConsent(next, 'update');
-    if (next?.ads) {
-      loadGtm();
-      loadPixel();
-    } else if (pixelLoaded) {
-      window.fbq?.('consent', 'revoke');
-    }
+    if (next?.ads) loadPixel();
+    else if (pixelLoaded) window.fbq?.('consent', 'revoke');
   });
 }
 
