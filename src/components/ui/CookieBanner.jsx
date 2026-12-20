@@ -8,7 +8,7 @@ const READABLE = ['/privacidad', '/terminos', '/eliminar-datos'];
 
 /**
  * Aviso de cookies: pide una decisión antes de seguir (ventana modal), con las
- * dos opciones igual de a la mano: "Aceptar y continuar" o "Solo necesarias"
+ * dos opciones igual de a la mano: "Aceptar" o "Solo necesarias"
  * (deja fuera la medición con cookies de Meta y Google). Se puede cambiar
  * después desde "Preferencias de cookies" en el pie de página.
  *
@@ -75,16 +75,16 @@ export function CookieBanner() {
       <div className="flex items-center gap-3">
         <LogoMark size={30} />
         <h2 id="cookie-title" className="text-lg font-bold text-fg">
-          Tu privacidad, tu decisión
+          Aviso de cookies
         </h2>
       </div>
       <p id="cookie-desc" className="mt-3 text-[14.5px] leading-relaxed text-muted">
-        Usamos cookies necesarias para que el sitio funcione. Si aceptas, también usamos cookies de Meta y Google para
-        saber qué anuncios funcionan: eso nos ayuda a mantener el plan gratis y a mejorar RenBotIA. No vendemos tus datos
-        y puedes cambiar tu decisión cuando quieras.{' '}
+        Usamos cookies propias y de terceros (Meta y Google) para que el sitio funcione y para medir su uso. Puedes
+        aceptarlas o quedarte solo con las necesarias, y cambiar tu elección cuando quieras. Más información en nuestro{' '}
         <Link to="/privacidad" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">
           Aviso de privacidad
         </Link>
+        .
       </p>
       <div className={`mt-5 flex flex-col gap-2.5 ${modal ? '' : 'sm:flex-row sm:justify-end'}`}>
         <button
@@ -93,7 +93,7 @@ export function CookieBanner() {
           onClick={() => choose(true)}
           className="min-h-[48px] rounded-xl bg-brand-700 px-5 text-[15px] font-semibold text-white transition hover:bg-brand-800"
         >
-          Aceptar y continuar
+          Aceptar
         </button>
         <button
           type="button"
