@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getConsent, setConsent } from '../../lib/consent.js';
-import { LogoMark } from './Logo.jsx';
 
 // Páginas que deben poder leerse ANTES de decidir: ahí el aviso no bloquea.
 const READABLE = ['/privacidad', '/terminos', '/eliminar-datos'];
@@ -72,12 +71,9 @@ export function CookieBanner() {
           : 'fixed inset-x-3 bottom-3 top-auto z-[80] mx-auto h-auto w-auto max-w-3xl rounded-xl border border-line bg-surface p-4 text-fg shadow-pop sm:inset-x-4 sm:bottom-4'
       }
     >
-      <div className="flex items-center gap-3">
-        <LogoMark size={30} />
-        <h2 id="cookie-title" className="text-lg font-bold text-fg">
-          Aviso de cookies
-        </h2>
-      </div>
+      <h2 id="cookie-title" className="text-lg font-bold text-fg">
+        Aviso de cookies
+      </h2>
       <p id="cookie-desc" className="mt-3 text-[14.5px] leading-relaxed text-muted">
         Usamos cookies propias y de terceros (Meta y Google) para que el sitio funcione y para medir su uso. Puedes
         aceptarlas o quedarte solo con las necesarias, y cambiar tu elección cuando quieras. Más información en nuestro{' '}
