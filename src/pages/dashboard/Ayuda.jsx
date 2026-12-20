@@ -17,6 +17,9 @@ import { BookingButton } from '../../components/support/BookingButton.jsx';
  *  - Preguntas frecuentes (las de conexión son las mismas de Conexiones).
  */
 
+// WhatsApp de soporte de RenBotIA (variable de GitHub). Sin número, no se muestra.
+const SUPPORT_WA = String(import.meta.env.VITE_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
+
 const TOPICS = ['Conexión de WhatsApp', 'Entrenamiento del bot', 'Otra sesión de orientación', 'Facturación', 'Ventas y planes', 'Otro'];
 
 const GENERAL_FAQ = [
@@ -114,6 +117,27 @@ export default function Ayuda() {
         <h1 className="text-2xl font-bold text-fg">Ayuda</h1>
         <p className="text-sm text-muted">Te acompañamos a dejar tu bot funcionando y resolvemos tus dudas.</p>
       </div>
+
+      {/* Ayuda rápida por WhatsApp */}
+      {SUPPORT_WA && (
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Icon name="whatsapp" size={22} className="mt-0.5 shrink-0 text-brand-600" />
+            <div>
+              <div className="font-semibold text-fg">Ayuda rápida por WhatsApp</div>
+              <p className="text-sm text-muted">¿Te atoraste en algún paso? Mándanos una captura de pantalla y te ayudamos.</p>
+            </div>
+          </div>
+          <a
+            href={`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(`Hola, necesito ayuda con RenBotIA. Mi cuenta es ${user?.email || ''}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-800"
+          >
+            <Icon name="whatsapp" size={16} /> Escribir por WhatsApp
+          </a>
+        </Card>
+      )}
 
       {/* Sesión de orientación */}
       {orientation?.bookingUrl && (

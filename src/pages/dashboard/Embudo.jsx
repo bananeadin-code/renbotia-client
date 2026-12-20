@@ -42,6 +42,24 @@ const money = (n) => (n == null ? '—' : `$${Math.round(n).toLocaleString('es-M
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '—');
 
+// Registro de hace 24 h o más que no ha conectado su canal y nadie ha contactado:
+// es el momento de escribirle ("¿te atoraste en algún paso?").
+const needsHelp = (l) =>
+  ['registrado', 'verificado', 'negocio'].includes(l.autoStage) &&
+  (l.lead?.stage || 'nuevo') === 'nuevo' &&
+  Date.now() - new Date(l.createdAt) >= 24 * 36e5;
+
+// Mensaje sugerido por WhatsApp según dónde se quedó.
+function helpMessage(l) {
+  const first = (l.name || '').trim().split(/\s+/)[0];
+  const hi = `Hola${first ? ` ${first}` : ''}, soy del equipo de RenBotIA.`;
+  if (l.autoStage === 'negocio')
+    return `${hi} Vi que ya creaste tu negocio pero aún no conectas tu WhatsApp. ¿Te atoraste en algún paso? Si quieres, te ayudo a dejarlo funcionando en unos minutos.`;
+  if (l.autoStage === 'pago' || l.autoStage === 'conectado')
+    return `${hi} ¿Cómo te ha ido con tu asistente? Si quieres, te ayudo a ajustarlo para que responda mejor.`;
+  return `${hi} Vi que te registraste. ¿Te atoraste en algún paso para crear tu bot y conectar tu WhatsApp? Con gusto te ayudo.`;
+}
+
 function rangeParams(key) {
   const now = new Date();
   if (key === 'mes') return { from: ymd(new Date(now.getFullYear(), now.getMonth(), 1)), to: ymd(now) };
@@ -109,6 +127,7 @@ function Seguimiento({ range, isAdmin, me }) {
   const [data, setData] = useState(null);
   const [staff, setStaff] = useState([]);
   const [filters, setFilters] = useState({ auto: '', stage: '', channel: '', assignee: '', q: '' });
+  const [helpOnly, setHelpOnly] = useState(false);
   const [open, setOpen] = useState(null); // lead abierto en el detalle
 
   const load = useCallback(async () => {
@@ -151,6 +170,8 @@ function Seguimiento({ range, isAdmin, me }) {
     );
   }
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
+  const helpCount = data.leads.filter(needsHelp).length;
+  const leads = helpOnly ? data.leads.filter(needsHelp) : data.leads;
 
   return (
     <div className="space-y-4">
@@ -198,16 +219,28 @@ function Seguimiento({ range, isAdmin, me }) {
         </Select>
       </Card>
 
-      <p className="text-sm text-muted">
-        {data.total} registro{data.total === 1 ? '' : 's'}
-        {data.total > data.leads.length ? ` (se muestran ${data.leads.length})` : ''}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted">
+          {helpOnly
+            ? `${leads.length} necesita${leads.length === 1 ? '' : 'n'} ayuda`
+            : `${data.total} registro${data.total === 1 ? '' : 's'}${data.total > data.leads.length ? ` (se muestran ${data.leads.length})` : ''}`}
+        </p>
+        <button
+          type="button"
+          onClick={() => setHelpOnly((v) => !v)}
+          aria-pressed={helpOnly}
+          title="Se registraron hace 24 h o más, no han conectado su canal y nadie les ha escrito"
+          className={`min-h-[36px] rounded-lg border px-3 text-sm font-medium transition ${helpOnly ? 'border-amber-500 bg-amber-500/10 text-fg' : 'border-line text-muted hover:text-fg'}`}
+        >
+          Necesitan ayuda ({helpCount})
+        </button>
+      </div>
 
-      {!data.leads.length ? (
-        <Card className="py-12 text-center text-sm text-muted">No hay registros con estos filtros.</Card>
+      {!leads.length ? (
+        <Card className="py-12 text-center text-sm text-muted">{helpOnly ? 'Nadie atorado por ahora.' : 'No hay registros con estos filtros.'}</Card>
       ) : (
         <div className="space-y-2">
-          {data.leads.map((l) => (
+          {leads.map((l) => (
             <Card key={l.userId} className="grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1.2fr_auto] md:items-center">
               <div className="min-w-0">
                 <div className="truncate font-semibold text-fg">{l.name}</div>
@@ -232,6 +265,11 @@ function Seguimiento({ range, isAdmin, me }) {
                   {l.autoStage === 'pago' && !l.complimentary && (!l.lastActivityAt || Date.now() - new Date(l.lastActivityAt) > 7 * 864e5) && (
                     <span className="ml-1 text-xs font-medium text-amber-700 dark:text-amber-300" title="Paga pero no ha tenido conversaciones reales en 7 días">
                       · sin conversaciones 7+ días
+                    </span>
+                  )}
+                  {needsHelp(l) && (
+                    <span className="ml-1 text-xs font-medium text-amber-700 dark:text-amber-300" title="24 h o más sin conectar y sin contactar">
+                      · escríbele
                     </span>
                   )}
                   {l.lead?.orientationAt && (
@@ -292,6 +330,7 @@ function Seguimiento({ range, isAdmin, me }) {
 }
 
 function LeadDetail({ lead, onClose, onSaved }) {
+  const [waText, setWaText] = useState('');
   const [note, setNote] = useState('');
   const [notes, setNotes] = useState([]);
   const [form, setForm] = useState({ phone: '', nextFollowUpAt: '', lostReason: '' });
@@ -308,10 +347,20 @@ function LeadDetail({ lead, onClose, onSaved }) {
       lostReason: lead.lead?.lostReason || '',
     });
     setOriented(Boolean(lead.lead?.orientationAt));
+    setWaText(helpMessage(lead));
   }, [lead]);
 
   if (!lead) return null;
   const waPhone = (form.phone || '').replace(/\D/g, '');
+
+  // Al escribirle por WhatsApp, el seguimiento pasa de "Nuevo" a "Contactado".
+  function markContacted() {
+    if ((lead.lead?.stage || 'nuevo') !== 'nuevo') return;
+    funnelApi
+      .updateLead(lead.userId, { stage: 'contactado' })
+      .then(onSaved)
+      .catch(() => {});
+  }
 
   async function addNote() {
     if (!note.trim()) return;
@@ -371,15 +420,20 @@ function LeadDetail({ lead, onClose, onSaved }) {
           </a>
           {waPhone.length >= 10 && (
             <a
-              href={`https://wa.me/${waPhone.length === 10 ? `52${waPhone}` : waPhone}`}
+              href={`https://wa.me/${waPhone.length === 10 ? `52${waPhone}` : waPhone}?text=${encodeURIComponent(waText)}`}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={markContacted}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-fg hover:bg-surface2"
             >
               <Icon name="whatsapp" size={15} /> WhatsApp
             </a>
           )}
         </div>
+
+        {waPhone.length >= 10 && (
+          <Textarea label="Mensaje para WhatsApp" rows={3} value={waText} onChange={(e) => setWaText(e.target.value)} />
+        )}
 
         <div className="grid gap-3 sm:grid-cols-3">
           <Input label="Teléfono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="618 123 4567" />

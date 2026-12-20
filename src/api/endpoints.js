@@ -112,6 +112,20 @@ export const demoApi = {
     unwrap(api.post('/demo/message', { message, history, ...(profileToken ? { profileToken } : {}) })),
   // "Pruébalo con tu negocio": arma un bot con el sitio o la descripción del visitante.
   profile: (body) => unwrap(api.post('/demo/profile', body)),
+  // Demo personalizada de un prospecto (/demo/:slug). preview = abierta desde el panel (no cuenta).
+  prospect: (slug, preview) => unwrap(api.get(`/demo/p/${slug}`, { params: preview ? { preview: 1 } : {} })),
+  prospectSend: (slug, message, history = [], preview) =>
+    unwrap(api.post(`/demo/p/${slug}/message`, { message, history, ...(preview ? { preview: true } : {}) })),
+  prospectCta: (slug, preview) => unwrap(api.post(`/demo/p/${slug}/cta`, null, { params: preview ? { preview: 1 } : {} })),
+};
+
+/** Prospección directa (equipo de RenBotIA). */
+export const prospectsApi = {
+  list: (params) => unwrap(api.get('/prospects', { params })),
+  create: (body) => unwrap(api.post('/prospects', body)),
+  update: (id, body) => unwrap(api.patch(`/prospects/${id}`, body)),
+  addNote: (id, text) => unwrap(api.post(`/prospects/${id}/notes`, { text })),
+  remove: (id) => unwrap(api.delete(`/prospects/${id}`)),
 };
 
 // Ayuda del panel: mensaje al equipo con los datos de la cuenta.

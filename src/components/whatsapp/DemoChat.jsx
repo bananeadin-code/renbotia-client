@@ -38,6 +38,7 @@ const now = () =>
  * @param {string[]} [p.starters] Sugerencias de arranque (chips).
  * @param {(msg:string, history:any[])=>Promise<{reply:string}>} [p.sendFn] Envío al backend.
  * @param {{text:string,to:string,label:string}} [p.cta] CTA que aparece tras 2 turnos.
+ * @param {() => void} [p.onCta] Se llama al tocar el CTA (antes de navegar).
  */
 export function DemoChat({
   className = "",
@@ -49,6 +50,7 @@ export function DemoChat({
   cta = DEMO_CTA,
   header = null,
   inputLabel = "Mensaje para el bot de ejemplo",
+  onCta,
 }) {
   const [messages, setMessages] = useState([
     { role: "assistant", content: welcome, time: now() },
@@ -138,7 +140,7 @@ export function DemoChat({
         {userTurns >= 2 && cta && (
           <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-brand-50/70 px-3 py-2 dark:bg-brand-900/20">
             <span className="text-xs text-muted">{cta.text}</span>
-            <Link to={cta.to} className="shrink-0">
+            <Link to={cta.to} onClick={onCta} className="shrink-0">
               <Button size="sm" className="whitespace-nowrap">{cta.label}</Button>
             </Link>
           </div>

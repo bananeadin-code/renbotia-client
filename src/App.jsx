@@ -30,6 +30,7 @@ const Solution = lazy(() => import('./pages/public/Solution.jsx'));
 const CityHub = lazy(() => import('./pages/public/CityHub.jsx'));
 const Status = lazy(() => import('./pages/public/Status.jsx'));
 const ThankYou = lazy(() => import('./pages/public/ThankYou.jsx'));
+const ProspectDemo = lazy(() => import('./pages/public/ProspectDemo.jsx'));
 const Contact = lazy(() => import('./pages/public/Contact.jsx'));
 const Legal = lazy(() => import('./pages/public/Legal.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
@@ -60,6 +61,7 @@ const Team = lazy(() => import('./pages/dashboard/Team.jsx'));
 const AdminPanel = lazy(() => import('./pages/admin/AdminPanel.jsx'));
 const SiteAssistant = lazy(() => import('./pages/dashboard/SiteAssistant.jsx'));
 const Embudo = lazy(() => import('./pages/dashboard/Embudo.jsx'));
+const Prospeccion = lazy(() => import('./pages/dashboard/Prospeccion.jsx'));
 const Campanas = lazy(() => import('./pages/dashboard/Campanas.jsx'));
 const Ayuda = lazy(() => import('./pages/dashboard/Ayuda.jsx'));
 
@@ -118,6 +120,7 @@ export default function App() {
       <Route path="/gracias-prueba-gratis" element={<ThankYou kind="free" />} />
       <Route path="/gracias-suscripcion" element={<ThankYou kind="subscription" />} />
       <Route path="/w/:key" element={<WidgetChat />} />
+      <Route path="/demo/:slug" element={<ProspectDemo />} />
 
       {/* Onboarding (requiere sesión, pero no negocio) */}
       <Route
@@ -155,6 +158,14 @@ export default function App() {
           element={
             <ProtectedRoute role={['admin', 'soporte']}>
               <Embudo />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="prospeccion"
+          element={
+            <ProtectedRoute role={['admin', 'soporte']}>
+              <Prospeccion />
             </ProtectedRoute>
           }
         />

@@ -31,6 +31,7 @@ const NAV = [
 const PAGE_TITLES = {
   '/dashboard': 'Inicio',
   '/dashboard/embudo': 'Embudo',
+  '/dashboard/prospeccion': 'Prospección',
   '/dashboard/campanas': 'Campañas',
   '/dashboard/ayuda': 'Ayuda',
   '/dashboard/entrenamiento': 'Entrenamiento',
@@ -149,7 +150,12 @@ export function DashboardLayout() {
       return canAccess(access, role, rule[0], rule[1]);
     });
   }
-  if (user?.role === 'admin' || user?.role === 'soporte') nav = [...nav, { to: '/dashboard/embudo', label: 'Embudo', icon: 'filter' }];
+  if (user?.role === 'admin' || user?.role === 'soporte')
+    nav = [
+      ...nav,
+      { to: '/dashboard/embudo', label: 'Embudo', icon: 'filter' },
+      { to: '/dashboard/prospeccion', label: 'Prospección', icon: 'send' },
+    ];
   if (user?.role === 'admin' || user?.role === 'agencia') nav = [...nav, { to: '/dashboard/campanas', label: 'Campañas', icon: 'megaphone' }];
   if (user?.role === 'admin')
     nav = [

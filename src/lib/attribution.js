@@ -32,6 +32,12 @@ export function captureAttribution() {
       gclid: pick('gclid'),
       fbclid: pick('fbclid'),
     };
+    // Demo personalizada que el equipo le mandó a un negocio (/demo/:slug): cuenta
+    // como prospección directa (salvo la vista previa del panel).
+    const demo = window.location.pathname.match(/^\/demo\/([a-z0-9-]{4,60})\/?$/);
+    if (demo && !params.get('preview') && !Object.values(hit).some(Boolean)) {
+      Object.assign(hit, { source: 'prospeccion', medium: 'demo', campaign: demo[1] });
+    }
     const hasCampaign = Object.values(hit).some(Boolean);
     const prev = read();
     if (hasCampaign) {
