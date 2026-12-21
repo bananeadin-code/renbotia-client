@@ -224,6 +224,8 @@ export const managementApi = {
 export const connectionsApi = {
   // Estado + config para el Embedded Signup de WhatsApp (módulo Conexiones).
   get: () => unwrap(api.get('/connections')),
+  // Permiso para conectar: pide "Confirma que eres tú" ANTES de abrir Meta (silent = sin diálogo).
+  startWhatsApp: (silent) => unwrap(api.post('/connections/whatsapp/start', null, silent ? { _stepUp: true } : {})),
   connectWhatsApp: (body) => unwrap(api.post('/connections/whatsapp', body)),
   disconnectWhatsApp: () => unwrap(api.post('/connections/whatsapp/disconnect')),
   // Facebook Messenger (Página): conectar con el token del FB Login (el servidor lo

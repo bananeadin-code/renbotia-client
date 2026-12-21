@@ -164,7 +164,14 @@ export function Connections() {
   // el número dedicado).
   const [checklistReady, setChecklistReady] = useState(false);
   // Datos que el Embedded Signup envía por postMessage (número + WABA).
-  const sessionInfo = useRef({ phoneNumberId: '', wabaId: '' });
+  const sessionInfo = useRef({ phoneNumberId: '', wabaId: '', event: '', step: '', error: '' });
+  // Permiso de conexión (se pide antes de abrir Meta): el código que devuelve Meta
+  // caduca en segundos, así que la confirmación de identidad no puede ir al final.
+  const ticket = useRef({ value: '', exp: 0 });
+  const [ticketReady, setTicketReady] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const hasTicket = () => ticket.current.value && ticket.current.exp > Date.now() + 5 * 60e3;
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   // Canal visible (en la URL para poder enlazarlo: /dashboard/conexiones?canal=web).
   const [params, setParams] = useSearchParams();
   const active = CHANNELS.some((c) => c.key === params.get('canal')) ? params.get('canal') : 'whatsapp';
@@ -205,6 +212,10 @@ export function Connections() {
           sessionInfo.current = {
             phoneNumberId: d.phone_number_id || d.phoneNumberId || sessionInfo.current.phoneNumberId || '',
             wabaId: d.waba_id || d.wabaId || (Array.isArray(d.waba_ids) ? d.waba_ids[0] : '') || sessionInfo.current.wabaId || '',
+            // FINISH / CANCEL / ERROR: para explicar qué pasó si Meta no devuelve el código.
+            event: msg.event || sessionInfo.current.event || '',
+            step: d.current_step || '',
+            error: d.error_message || '',
           };
         }
       } catch {
@@ -215,12 +226,54 @@ export function Connections() {
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
+  function saveTicket(d) {
+    ticket.current = { value: d.ticket, exp: Date.now() + (d.expiresInMs || 0) };
+    setTicketReady(true);
+  }
+
+  // Si la sesión ya confirmó identidad hace poco, el permiso se obtiene sin preguntar.
+  const canConnect = Boolean(data?.embeddedEnabled && !data?.whatsapp?.connected && isOwner);
+  useEffect(() => {
+    if (!canConnect) return;
+    connectionsApi.startWhatsApp(true).then(saveTicket).catch(() => {});
+  }, [canConnect]);
+
+  // Paso 1 (si hace falta): confirmar identidad. Paso 2: abrir Meta con otro toque
+  // (el navegador solo abre la ventana de Meta si viene directo de un toque).
+  async function prepare() {
+    setPreparing(true);
+    try {
+      saveTicket(await connectionsApi.startWhatsApp());
+      toast.success('Listo. Ahora toca "Continuar con Meta".');
+    } catch (err) {
+      if (err.response?.data?.details?.code !== 'STEP_UP_REQUIRED') {
+        toast.error(err.response?.data?.message || 'No se pudo preparar la conexión.');
+      }
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  // Meta no devolvió el código: explicar qué pasó según lo que avisó su ventana.
+  function explainNoCode() {
+    const { event, error } = sessionInfo.current;
+    if (event === 'ERROR') toast.error(`Meta no pudo terminar: ${error || 'intenta de nuevo en unos minutos.'}`);
+    else if (event && event.startsWith('FINISH'))
+      toast.error('Meta terminó, pero su ventana no regresó la autorización. Toca "Conectar WhatsApp" otra vez (mejor desde computadora): tu número ya creado aparecerá para elegirlo.');
+    else if (event === 'CANCEL') toast.info('Cerraste la ventana de Meta antes de terminar. Puedes retomarlo cuando quieras.');
+  }
+
   function launchSignup() {
     if (!window.FB || !data?.facebook?.configId) {
       toast.error('La conexión no está lista. Recarga e intenta de nuevo.');
       return;
     }
-    sessionInfo.current = { phoneNumberId: '', wabaId: '' };
+    if (!hasTicket()) {
+      setTicketReady(false);
+      prepare();
+      return;
+    }
+    sessionInfo.current = { phoneNumberId: '', wabaId: '', event: '', step: '', error: '' };
     setConnecting(true);
 
     // Si el usuario cierra el popup con la "X", FB.login a veces NO llama al
@@ -230,8 +283,11 @@ export function Connections() {
     const onFocus = () => {
       window.removeEventListener('focus', onFocus);
       setTimeout(() => {
-        if (!settled) setConnecting(false);
-      }, 1200);
+        if (!settled) {
+          setConnecting(false);
+          explainNoCode();
+        }
+      }, 2500);
     };
     window.addEventListener('focus', onFocus);
 
@@ -241,7 +297,8 @@ export function Connections() {
         window.removeEventListener('focus', onFocus);
         const code = response?.authResponse?.code;
         if (!code) {
-          setConnecting(false); // cancelado: reset silencioso
+          setConnecting(false);
+          explainNoCode();
           return;
         }
         const { phoneNumberId, wabaId } = sessionInfo.current;
@@ -252,7 +309,7 @@ export function Connections() {
           try {
             // Enviamos el code y, si el navegador los pasó, el número/WABA; si no,
             // el backend los deduce del token (más robusto).
-            await connectionsApi.connectWhatsApp({ code, phoneNumberId, wabaId });
+            await connectionsApi.connectWhatsApp({ code, phoneNumberId, wabaId, ticket: ticket.current.value });
             await refresh();
             toast.success('¡WhatsApp conectado! Tu bot ya puede responder en tu número.');
             trackChannelConnected('whatsapp', useBusinessStore.getState().business?._id);
@@ -385,11 +442,11 @@ export function Connections() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
                     onClick={launchSignup}
-                    disabled={!sdkReady || connecting}
+                    disabled={!sdkReady || connecting || preparing}
                     className="w-full justify-center sm:w-auto"
                   >
-                    {connecting ? 'Conectando…' : 'Conectar WhatsApp'}
-                    {!connecting && <Icon name="link" size={16} className="ml-1.5" />}
+                    {connecting ? 'Conectando…' : preparing ? 'Preparando…' : ticketReady ? 'Continuar con Meta' : 'Conectar WhatsApp'}
+                    {!connecting && !preparing && <Icon name="link" size={16} className="ml-1.5" />}
                   </Button>
                   {connecting && (
                     <button
@@ -402,9 +459,15 @@ export function Connections() {
                   )}
                 </div>
                 <Notice variant="security" className="mt-3">
-Se abrirá una ventana segura de Meta para iniciar sesión y verificar tu número.
-                    Puedes cerrarla en cualquier momento.
-</Notice>
+                  {ticketReady
+                    ? 'Se abrirá una ventana segura de Meta para iniciar sesión y verificar tu número. Al terminar, vuelve aquí y la conexión se completa sola.'
+                    : 'Primero confirmamos que eres tú y después se abre la ventana segura de Meta para verificar tu número.'}
+                </Notice>
+                {touch && (
+                  <p className="mt-2 text-xs text-muted">
+                    Te recomendamos hacerlo desde una computadora: en el celular la ventana de Meta a veces no regresa a RenBotIA al terminar.
+                  </p>
+                )}
               </div>
             )}
           </div>
