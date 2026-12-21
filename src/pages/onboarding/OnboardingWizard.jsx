@@ -280,7 +280,8 @@ export default function OnboardingWizard() {
 
   return (
     <div className="min-h-screen bg-canvas px-4 py-8">
-      <div className="mx-auto max-w-3xl">
+      {/* El paso de planes usa más ancho: tres tarjetas en 768 px quedaban altas y estrechas. */}
+      <div className={`mx-auto transition-[max-width] duration-300 ${step === 1 ? 'max-w-6xl' : 'max-w-3xl'}`}>
         <div className="relative flex justify-center">
           <Logo size={30} />
           <div className="absolute right-0 top-0">
