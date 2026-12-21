@@ -42,6 +42,8 @@ export default function ProspectDemo() {
   // Al activarlo, el registro inicial ya viene con los datos de su negocio.
   function activate() {
     demoApi.prospectCta(slug, preview).catch(() => {});
+    // La vista previa del equipo no prellena el registro de quien la está probando.
+    if (preview) return;
     try {
       localStorage.setItem(DEMO_PROFILE_KEY, JSON.stringify({ ...demo, savedAt: Date.now() }));
     } catch {
