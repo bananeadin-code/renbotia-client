@@ -9,6 +9,7 @@ import { contactApi } from '../../api/endpoints.js';
 import { useForm, v } from '../../lib/useForm.js';
 import { useSeo } from '../../lib/seo.js';
 import { PAGE_SEO } from '../../content/pages.js';
+import { SUPPORT_WA, supportWaLink } from '../../lib/support.js';
 
 const TOPICS = ['Conexión de WhatsApp', 'Ventas y planes', 'Facturación', 'Soporte', 'Otro'];
 
@@ -70,6 +71,16 @@ export default function Contact() {
               ¿Dudas sobre planes, conexión de WhatsApp o facturación? Escríbenos y te respondemos
               pronto, normalmente el mismo día hábil.
             </p>
+            {SUPPORT_WA && (
+              <a
+                href={supportWaLink('Hola, tengo una duda sobre RenBotIA.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-fg transition hover:bg-surface2"
+              >
+                <Icon name="whatsapp" size={17} className="text-brand-600" /> ¿Prefieres WhatsApp? Escríbenos
+              </a>
+            )}
           </div>
         </Reveal>
 

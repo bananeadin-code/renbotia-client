@@ -4,6 +4,7 @@ import { useBusinessStore } from '../../store/businessStore.js';
 import { Card } from '../ui/index.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { BookingButton } from '../support/BookingButton.jsx';
+import { SUPPORT_WA, supportWaLink } from '../../lib/support.js';
 
 // Requisitos que evitan que el usuario se atore a mitad de la conexión (el punto
 // de mayor abandono). Se confirman antes de abrir el modal de Meta.
@@ -176,6 +177,24 @@ export function ConnectionHelp() {
           </Link>
         )}
       </div>
+
+      {SUPPORT_WA && (
+        <a
+          href={supportWaLink('Hola, se me atoró la conexión de WhatsApp en RenBotIA. Te mando una captura.')}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-3 rounded-xl border border-line p-3 text-sm transition hover:bg-surface2"
+        >
+          <span className="flex items-center gap-2.5">
+            <Icon name="whatsapp" size={18} className="shrink-0 text-brand-600" />
+            <span>
+              <span className="font-medium text-fg">Mándanos una captura por WhatsApp</span>
+              <span className="block text-muted">Te decimos qué hacer en ese paso.</span>
+            </span>
+          </span>
+          <Icon name="arrowRight" size={16} className="shrink-0 text-subtle" />
+        </a>
+      )}
     </Card>
   );
 }
