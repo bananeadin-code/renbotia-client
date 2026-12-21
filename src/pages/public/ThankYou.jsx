@@ -6,6 +6,7 @@ import { fireConversion, peekConversion } from '../../lib/conversions.js';
 import { useAuthStore } from '../../store/authStore.js';
 import video from '../../assets/gracias/fondo.mp4';
 import poster from '../../assets/gracias/poster.jpg';
+import { SUPPORT_WA, supportWaLink } from '../../lib/support.js';
 
 /**
  * Páginas de agradecimiento (documento de Marketing "Páginas de Agradecimiento").
@@ -24,8 +25,6 @@ import poster from '../../assets/gracias/poster.jpg';
 
 // WhatsApp de soporte de RenBotIA (solo dígitos, con lada: 52…). Mientras no
 // exista, el botón de ayuda lleva al formulario de contacto o a Ayuda.
-const SUPPORT_WA = String(import.meta.env.VITE_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
-const waLink = (text) => `https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(text)}`;
 
 const PAGES = {
   free: {
@@ -162,7 +161,7 @@ export default function ThankYou({ kind = 'free' }) {
   const help =
     kind === 'subscription'
       ? SUPPORT_WA
-        ? { label: '¿Necesitas ayuda para arrancar? Hablar por WhatsApp', href: waLink('Hola, acabo de activar mi plan de RenBotIA y quiero ayuda para arrancar.') }
+        ? { label: '¿Necesitas ayuda para arrancar? Hablar por WhatsApp', href: supportWaLink('Hola, acabo de activar mi plan de RenBotIA y quiero ayuda para arrancar.') }
         : { label: '¿Necesitas ayuda para arrancar? Agenda tu sesión gratis', to: '/dashboard/ayuda' }
       : null;
 
@@ -259,7 +258,7 @@ export default function ThankYou({ kind = 'free' }) {
               ¿Estás en Durango o prefieres ayuda con la configuración?{' '}
               {SUPPORT_WA ? (
                 <a
-                  href={waLink('Hola, acabo de crear mi cuenta de RenBotIA y quiero ayuda con la configuración.')}
+                  href={supportWaLink('Hola, acabo de crear mi cuenta de RenBotIA y quiero ayuda con la configuración.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[#7fe7c2] underline underline-offset-2"

@@ -9,6 +9,7 @@ import { Button, Card, Select, Textarea } from '../../components/ui/index.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { CONNECTION_FAQ } from '../../components/business/ConnectionAssistant.jsx';
 import { BookingButton } from '../../components/support/BookingButton.jsx';
+import { SUPPORT_WA, supportWaLink } from '../../lib/support.js';
 
 /**
  * Ayuda: un solo lugar para pedir apoyo dentro del panel.
@@ -16,9 +17,6 @@ import { BookingButton } from '../../components/support/BookingButton.jsx';
  *  - Mensaje al equipo (llega con los datos de la cuenta; no hay que repetirlos).
  *  - Preguntas frecuentes (las de conexión son las mismas de Conexiones).
  */
-
-// WhatsApp de soporte de RenBotIA (variable de GitHub). Sin número, no se muestra.
-const SUPPORT_WA = String(import.meta.env.VITE_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
 
 const TOPICS = ['Conexión de WhatsApp', 'Entrenamiento del bot', 'Otra sesión de orientación', 'Facturación', 'Ventas y planes', 'Otro'];
 
@@ -129,7 +127,7 @@ export default function Ayuda() {
             </div>
           </div>
           <a
-            href={`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(`Hola, necesito ayuda con RenBotIA. Mi cuenta es ${user?.email || ''}.`)}`}
+            href={supportWaLink(`Hola, necesito ayuda con RenBotIA. Mi cuenta es ${user?.email || ''}.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-800"
