@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { prospectsApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../store/authStore.js';
 import { toast } from '../../store/toastStore.js';
-import { Badge, Button, Card, Input, Select, Spinner, Textarea } from '../../components/ui/index.jsx';
+import { Alert, Badge, Button, Card, Input, Select, Spinner, Textarea } from '../../components/ui/index.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 
@@ -78,14 +78,18 @@ function ago(d) {
 }
 const dueToday = (p) => p.followUpAt && !['ganado', 'perdido'].includes(p.status) && new Date(p.followUpAt) <= new Date(new Date().setHours(23, 59, 59, 999));
 
-async function copy(text, what) {
+// Dentro de una ventana los avisos flotantes se retienen hasta cerrarla: por eso
+// el resultado se muestra en la misma ventana (say).
+async function copy(text, what, say) {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success(`${what} copiado.`);
+    say({ variant: 'success', text: `${what} copiado.` });
   } catch {
-    toast.error('No se pudo copiar. Selecciónalo y cópialo a mano.');
+    say({ variant: 'error', text: 'No se pudo copiar. Selecciónalo y cópialo a mano.' });
   }
 }
+
+const errMsg = (err, fallback) => err.response?.data?.details?.[0]?.message || err.response?.data?.message || fallback;
 
 export default function Prospeccion() {
   const [data, setData] = useState(null);
@@ -262,22 +266,25 @@ const EMPTY = { website: '', description: '', name: '', contactName: '', phone: 
 function CreateProspect({ open, onClose, onCreated }) {
   const [f, setF] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   useEffect(() => {
-    if (open) setF((prev) => ({ ...EMPTY, niche: prev.niche, city: prev.city })); // mismo nicho y ciudad que el anterior
+    if (!open) return;
+    setError('');
+    setF((prev) => ({ ...EMPTY, niche: prev.niche, city: prev.city })); // mismo nicho y ciudad que el anterior
   }, [open]);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
+    setError('');
     try {
       const body = Object.fromEntries(Object.entries(f).filter(([k, v]) => v !== '' && k !== 'responseMinutes'));
       if (f.responseMinutes !== '') body.responseMinutes = Number(f.responseMinutes);
       const d = await prospectsApi.create(body);
-      toast.success(`Demo de ${d.prospect.name} lista.`);
       onCreated(d.prospect);
     } catch (err) {
-      toast.error(err.response?.data?.details?.[0]?.message || err.response?.data?.message || 'No se pudo crear la demo.');
+      setError(errMsg(err, 'No se pudo crear la demo.'));
     } finally {
       setBusy(false);
     }
@@ -286,6 +293,7 @@ function CreateProspect({ open, onClose, onCreated }) {
   return (
     <Modal open={open} onClose={onClose} title="Nuevo prospecto" size="lg">
       <form onSubmit={submit} className="space-y-4">
+        {error && <Alert variant="error">{error}</Alert>}
         <p className="text-sm text-muted">
           Con su sitio o con lo que tenga en Google Maps o Instagram (horario, servicios, precios) armamos su asistente de demostración en unos segundos.
         </p>
@@ -336,12 +344,14 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
   const [bot, setBot] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState(null); // { variant, text }: avisos dentro de la ventana
 
   const id = p?.id;
   useEffect(() => {
     if (!p) return;
     setTab('enviar');
     setNote('');
+    setFlash(null);
     setInfo({
       name: p.name,
       contactName: p.contactName,
@@ -389,10 +399,10 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
     try {
       const d = await prospectsApi.update(p.id, body);
       onSaved(d.prospect);
-      if (ok) toast.success(ok);
+      if (ok) setFlash({ variant: 'success', text: ok });
       return d.prospect;
     } catch (err) {
-      toast.error(err.response?.data?.details?.[0]?.message || err.response?.data?.message || 'No se pudo guardar.');
+      setFlash({ variant: 'error', text: errMsg(err, 'No se pudo guardar.') });
       return null;
     } finally {
       setBusy(false);
@@ -416,7 +426,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
       /* sin almacenamiento */
     }
     setTpl(t);
-    toast.success('Plantilla guardada para los siguientes prospectos.');
+    setFlash({ variant: 'success', text: 'Plantilla guardada para los siguientes prospectos.' });
   }
 
   async function saveInfo() {
@@ -452,7 +462,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
       onSaved({ ...p, notes: d.notes });
       setNote('');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'No se pudo guardar la nota.');
+      setFlash({ variant: 'error', text: errMsg(err, 'No se pudo guardar la nota.') });
     } finally {
       setBusy(false);
     }
@@ -465,7 +475,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
       toast.success('Prospecto borrado.');
       onDeleted();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'No se pudo borrar.');
+      setFlash({ variant: 'error', text: errMsg(err, 'No se pudo borrar.') });
     }
   }
 
@@ -476,11 +486,12 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
   return (
     <Modal open onClose={onClose} title={p.name} size="lg">
       <div className="space-y-5">
+        {flash && <Alert variant={flash.variant}>{flash.text}</Alert>}
         <div className="rounded-xl border border-line bg-surface2/60 p-3">
           <div className="text-xs font-medium text-muted">Enlace de su demo</div>
           <div className="mt-1 break-all text-sm font-medium text-fg">{url}</div>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" onClick={() => copy(url, 'Enlace')}>
+            <Button size="sm" variant="secondary" onClick={() => copy(url, 'Enlace', setFlash)}>
               <Icon name="copy" size={14} className="mr-1.5" /> Copiar enlace
             </Button>
             <a
@@ -538,7 +549,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
               ) : (
                 <span className="self-center text-xs text-muted">Agrega su WhatsApp en Seguimiento para abrir el chat directo.</span>
               )}
-              <Button size="sm" variant="secondary" onClick={() => copy(msg, 'Mensaje')}>
+              <Button size="sm" variant="secondary" onClick={() => copy(msg, 'Mensaje', setFlash)}>
                 <Icon name="copy" size={14} className="mr-1.5" /> Copiar mensaje
               </Button>
               {p.instagram && (
