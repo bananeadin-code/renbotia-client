@@ -10,6 +10,7 @@ import { ConnectedChannels } from '../../components/business/ConnectedChannels.j
 import { ActiveSessions } from '../../components/account/ActiveSessions.jsx';
 import { PasskeysCard } from '../../components/account/Passkeys.jsx';
 import { SecurityOverview } from '../../components/account/SecurityOverview.jsx';
+import { WhatsAppAlertsCard } from '../../components/account/WhatsAppAlertsCard.jsx';
 import { Card, Button, Input, Select, Alert, Notice } from '../../components/ui/index.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { fileToAvatarDataUri } from '../../lib/image.js';
@@ -25,6 +26,7 @@ const INDUSTRIES = [
 ];
 
 export default function Profile() {
+  const businessRole = useBusinessStore((st) => st.role);
   const { user, updateUser, logout } = useAuthStore();
   const { business } = useBusinessStore();
   const navigate = useNavigate();
@@ -435,6 +437,9 @@ export default function Profile() {
 
       {/* Canales conectados (informativo; según el rol) */}
       {canSeeConnections && <ConnectedChannels />}
+
+      {/* Avisos al dueño por WhatsApp (Pro/Elite) */}
+      {businessRole === 'owner' && <WhatsAppAlertsCard />}
 
       {/* Seguridad: resumen amable + verificación en dos pasos */}
       <SecurityOverview refreshKey={secKey} />

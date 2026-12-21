@@ -264,6 +264,14 @@ export const widgetApi = {
     ),
 };
 
+/** Avisos al dueño por WhatsApp (Pro/Elite). */
+export const ownerAlertsApi = {
+  get: () => unwrap(api.get('/owner-alerts')),
+  code: () => unwrap(api.post('/owner-alerts/code')),
+  update: (enabled) => unwrap(api.patch('/owner-alerts', { enabled })),
+  remove: () => unwrap(api.delete('/owner-alerts')),
+};
+
 export const ownerControlApi = {
   // Manejar el bot desde el WhatsApp del dueño (solo el dueño).
   get: () => unwrap(api.get('/owner-control')),
