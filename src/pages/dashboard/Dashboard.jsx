@@ -262,10 +262,10 @@ export default function Dashboard() {
                 <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#94a3b8' }} />
                 <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} width={44} tickFormatter={compactNumber} />
                 <Tooltip
-                  cursor={{ fill: 'rgb(148 163 184 / 0.14)', radius: 6 }}
+                  cursor={{ fill: 'rgb(148 163 184 / 0.14)', radius: 2 }}
                   formatter={(v) => [`${v.toLocaleString('es-MX')} tokens`, 'Consumo']}
                   contentStyle={{
-                    borderRadius: 8,
+                    borderRadius: 4,
                     fontSize: 12,
                     background: 'rgb(var(--surface))',
                     border: '1px solid rgb(var(--line))',
@@ -273,7 +273,7 @@ export default function Dashboard() {
                   }}
                   labelStyle={{ color: 'rgb(var(--muted))' }}
                 />
-                <Bar dataKey="tokens" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="tokens" fill="#10b981" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

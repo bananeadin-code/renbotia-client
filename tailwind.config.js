@@ -55,9 +55,16 @@ export default {
         elevated: '0 4px 12px -2px rgba(2,6,23,.10)',
         pop: '0 12px 32px -8px rgba(2,6,23,.18)',
       },
+      // Radios como variables CSS con el valor original de respaldo: el sitio y
+      // la landing quedan idénticos; el panel los redefine (index.css, bloque
+      // "Panel: estilo recto") para un look más recto.
       borderRadius: {
-        xl: '1rem',
-        '2xl': '1.25rem',
+        DEFAULT: 'var(--r-base, 0.25rem)',
+        md: 'var(--r-md, 0.375rem)',
+        lg: 'var(--r-lg, 0.5rem)',
+        xl: 'var(--r-xl, 1rem)',
+        '2xl': 'var(--r-2xl, 1.25rem)',
+        '3xl': 'var(--r-3xl, 1.5rem)',
       },
       // Curvas de easing fuertes (Emil Kowalski) como utilidades: ease-out-strong, etc.
       transitionTimingFunction: {

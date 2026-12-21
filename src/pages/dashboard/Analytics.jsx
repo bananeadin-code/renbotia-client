@@ -237,9 +237,9 @@ export default function Analytics() {
                   <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#94a3b8' }} />
                   <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} width={40} allowDecimals={false} tickFormatter={(n) => new Intl.NumberFormat('es-MX', { notation: 'compact', maximumFractionDigits: 1 }).format(n)} />
                   <Tooltip
-                    cursor={{ fill: 'rgb(148 163 184 / 0.14)', radius: 6 }}
+                    cursor={{ fill: 'rgb(148 163 184 / 0.14)', radius: 2 }}
                     contentStyle={{
-                      borderRadius: 8,
+                      borderRadius: 4,
                       fontSize: 12,
                       background: 'rgb(var(--surface))',
                       border: '1px solid rgb(var(--line))',
@@ -248,8 +248,8 @@ export default function Analytics() {
                     labelStyle={{ color: 'rgb(var(--muted))' }}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar name="Conversaciones" dataKey="conversations" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar name="Trabajo captado" dataKey="records" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                  <Bar name="Conversaciones" dataKey="conversations" fill="#10b981" radius={[2, 2, 0, 0]} />
+                  <Bar name="Trabajo captado" dataKey="records" fill="#6366f1" radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

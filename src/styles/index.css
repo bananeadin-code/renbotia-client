@@ -725,3 +725,40 @@
     transform: none;
   }
 }
+
+/* ── Panel: estilo recto ─────────────────────────────────────────────
+   Solo aplica mientras el panel está montado (el menú lateral #panel-menu
+   existe únicamente en DashboardLayout). Incluye modales, menús y toasts que se
+   renderizan en <body> mediante portales. El sitio público y la landing no se
+   ven afectados: ahí los radios conservan sus valores originales.
+   Criterio: esquinas casi rectas (2–4 px), igual que un panel de trabajo
+   estándar. Los círculos de verdad (avatares, puntos de estado, interruptores,
+   spinners) quedan con rounded-full. */
+:root:has(#panel-menu) {
+  --r-base: 2px; /* rounded      (antes 4px)  */
+  --r-md: 3px; /* rounded-md   (antes 6px)  */
+  --r-lg: 4px; /* rounded-lg   (antes 8px)  — botones, ítems de menú */
+  --r-xl: 4px; /* rounded-xl   (antes 16px) — tarjetas, popovers */
+  --r-2xl: 4px; /* rounded-2xl  (antes 20px) — modales, paneles */
+  --r-3xl: 6px; /* rounded-3xl  (antes 24px) */
+}
+/* Radios fijos de los componentes base compartidos (ui/index.jsx):
+   Button/Input/Textarea usan 10px y Card 22px. */
+:root:has(#panel-menu) .rounded-\[10px\] {
+  border-radius: 3px;
+}
+:root:has(#panel-menu) .rounded-\[22px\] {
+  border-radius: 4px;
+}
+/* Badge: pastilla → etiqueta rectangular discreta. */
+:root:has(#panel-menu) .rounded-full.px-2\.5.py-0\.5 {
+  border-radius: 2px;
+}
+/* Anillo de foco por teclado y borde animado (BorderBeam de PlanCards en
+   Facturación) acordes al nuevo radio. */
+:root:has(#panel-menu) :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  border-radius: 2px;
+}
+:root:has(#panel-menu) .beam-ring {
+  border-radius: 5px;
+}
