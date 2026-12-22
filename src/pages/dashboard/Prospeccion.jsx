@@ -43,16 +43,30 @@ const responseLabel = (m) => {
   if (m < 2880) return 'un día';
   return 'dos días o más';
 };
+// Gancho del primer mensaje. Lo que aprendimos al prospectar: decirle a un dueño
+// que "tardó" o que "pierde clientes" se siente como regaño y responde a la
+// defensiva. El tiempo de respuesta se menciona como algo comprensible, nunca
+// como culpa; y a quien contesta rápido se le reconoce.
 const responsePhrase = (m) => {
-  if (m == null || m < 60) return '';
-  if (m >= NO_REPLY) return 'Le escribí por WhatsApp para preguntar por sus servicios y no recibí respuesta. ';
-  const t = m < 120 ? 'como una hora' : m < 360 ? 'unas 3 horas' : m < 1440 ? 'medio día' : m < 2880 ? 'hasta el día siguiente' : 'más de dos días';
-  return `Le escribí por WhatsApp para preguntar por sus servicios y la respuesta tardó ${t}; en ese rato muchos clientes ya le escribieron a otro. `;
+  if (m == null) return '';
+  if (m < 60) return 'Vi que contestan rápido por WhatsApp, y eso casi nadie lo logra. ';
+  if (m >= NO_REPLY) return 'Le escribí para preguntar por sus servicios y entiendo que no siempre da tiempo de contestar todo. ';
+  return 'Le escribí para preguntar por sus servicios y me di cuenta de lo difícil que es contestar a todos a tiempo, sobre todo fuera de horario. ';
 };
 
-const TPL_KEY = 'rb_prospect_tpl';
+// v2: las plantillas guardadas antes usaban el tono de regaño; se ignoran.
+const TPL_KEY = 'rb_prospect_tpl_v2';
 const DEFAULT_TPL =
-  'Hola{contacto}, soy {yo} de RenBotIA. {gancho}Le preparé a {negocio} un asistente de WhatsApp con su información, que contesta al instante a cualquier hora. Pruébelo como si fuera un cliente:\n{enlace}\n\nSi le gusta, se lo dejo funcionando en una llamada de 15 minutos.';
+  'Hola{contacto}, soy {yo} de RenBotIA. {gancho}Le preparé a {negocio} un asistente de WhatsApp que responde al instante con su información, aunque sea de noche o en fin de semana. Pruébelo como si fuera un cliente:\n{enlace}\n\nSi le sirve, se lo dejo funcionando en una llamada de 15 minutos.';
+
+// Seguimiento (una sola vez, a los 3 días): corto, sin presión, según si abrió la demo.
+function followUpText(p, first) {
+  const hi = `Hola${p.contactName ? ` ${p.contactName}` : ''}, soy ${first} de RenBotIA.`;
+  if (p.demo?.views > 0) {
+    return `${hi} ¿Pudo probar el asistente que le preparé a ${p.name}? Si algún dato no está bien, se lo ajusto en un momento.`;
+  }
+  return `${hi} Le comparto de nuevo el asistente que le preparé a ${p.name}, por si se perdió el mensaje:\n${demoUrl(p.demo.slug)}\n\nSi no le interesa, no se preocupe; no le vuelvo a escribir.`;
+}
 const readTpl = () => {
   try {
     return localStorage.getItem(TPL_KEY) || DEFAULT_TPL;
@@ -345,6 +359,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null); // { variant, text }: avisos dentro de la ventana
+  const [kind, setKind] = useState('primer'); // primer mensaje | seguimiento
 
   const id = p?.id;
   useEffect(() => {
@@ -352,6 +367,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
     setTab('enviar');
     setNote('');
     setFlash(null);
+    setKind(p.sentAt ? 'seguimiento' : 'primer');
     setInfo({
       name: p.name,
       contactName: p.contactName,
@@ -380,6 +396,10 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
   useEffect(() => {
     if (!p) return;
     const first = (me?.name || '').trim().split(/\s+/)[0] || 'el equipo';
+    if (kind === 'seguimiento') {
+      setMsg(followUpText(p, first));
+      return;
+    }
     setMsg(
       tpl
         .replaceAll('{contacto}', p.contactName ? ` ${p.contactName}` : '')
@@ -388,7 +408,7 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
         .replaceAll('{negocio}', p.name)
         .replaceAll('{enlace}', demoUrl(p.demo.slug))
     );
-  }, [id, tpl, p?.contactName, p?.responseMinutes, p?.name, me?.name]);
+  }, [id, kind, tpl, p?.contactName, p?.responseMinutes, p?.name, p?.demo?.views, me?.name]);
 
   if (!p || !info || !bot) return null;
   const wa = waNumber(p.phone);
@@ -410,6 +430,10 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
   }
 
   const markSent = () => patch({ markSent: true }, p.sentAt ? null : 'Marcado como enviado. Seguimiento en 3 días.');
+  // Tras el seguimiento, una última revisión en 4 días; si no contesta, se deja ir.
+  const markFollowUp = () =>
+    patch({ followUpAt: new Date(Date.now() + 4 * 864e5).toISOString() }, 'Seguimiento enviado. Última revisión en 4 días: si no contesta, márcalo como perdido.');
+  const onSend = kind === 'seguimiento' ? markFollowUp : markSent;
 
   function saveTpl() {
     // Se guarda el mensaje actual como plantilla, devolviendo los datos de este prospecto a variables.
@@ -534,14 +558,38 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
 
         {tab === 'enviar' && (
           <div className="space-y-3">
+            <div className="flex rounded-lg border border-line p-0.5 text-sm" role="radiogroup" aria-label="Tipo de mensaje">
+              {[
+                ['primer', 'Primer mensaje'],
+                ['seguimiento', 'Seguimiento'],
+              ].map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={kind === k}
+                  onClick={() => setKind(k)}
+                  className={`min-h-[34px] flex-1 rounded-md px-3 font-medium transition ${kind === k ? 'bg-fg text-canvas' : 'text-muted hover:text-fg'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <Textarea label="Mensaje" rows={8} value={msg} onChange={(e) => setMsg(e.target.value)} />
+            <p className="text-xs text-muted">
+              {kind === 'seguimiento'
+                ? p.demo?.views
+                  ? 'Abrió la demo: pregúntale si la pudo probar. Un solo seguimiento; si no contesta, déjalo ir.'
+                  : 'No ha abierto la demo: reenvíala una vez, sin presión. Si no contesta, déjalo ir.'
+                : 'Habla del beneficio para su negocio. Nunca le digas que tardó o que pierde clientes: se siente como regaño.'}
+            </p>
             <div className="flex flex-wrap gap-2">
               {wa ? (
                 <a
                   href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={markSent}
+                  onClick={onSend}
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
                 >
                   <Icon name="whatsapp" size={16} /> Abrir en WhatsApp
@@ -562,17 +610,23 @@ function ProspectDetail({ prospect: p, onClose, onSaved, onDeleted }) {
                   <Icon name="instagram" size={15} /> Abrir Instagram
                 </a>
               )}
-              {!p.sentAt && (
-                <Button size="sm" variant="secondary" onClick={markSent} disabled={busy}>
+              {(kind === 'seguimiento' || !p.sentAt) && (
+                <Button size="sm" variant="secondary" onClick={onSend} disabled={busy}>
                   Ya lo envié
                 </Button>
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-              <span>Al abrir WhatsApp se marca como enviado y se agenda el seguimiento en 3 días.</span>
-              <button type="button" onClick={saveTpl} className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">
-                Usar este texto como plantilla
-              </button>
+              <span>
+                {kind === 'seguimiento'
+                  ? 'Al abrir WhatsApp se agenda una última revisión en 4 días.'
+                  : 'Al abrir WhatsApp se marca como enviado y se agenda el seguimiento en 3 días.'}
+              </span>
+              {kind === 'primer' && (
+                <button type="button" onClick={saveTpl} className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">
+                  Usar este texto como plantilla
+                </button>
+              )}
             </div>
           </div>
         )}
